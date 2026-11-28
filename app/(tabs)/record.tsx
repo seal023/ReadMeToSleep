@@ -279,7 +279,7 @@ export default function RecordScreen() {
       decor={false}
       wide={false}
       backgroundSource={isWide ? SCENE_BACKGROUNDS.record : undefined}
-      backgroundResizeMode="contain"
+      backgroundResizeMode="cover"
       backgroundShiftY={isWide ? SCENE_SHIFT_Y : undefined}
     >
       <ScrollView contentContainerStyle={[styles.content, isWide && styles.contentWide]}>

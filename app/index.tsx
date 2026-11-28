@@ -172,9 +172,12 @@ const styles = StyleSheet.create({
     color: '#3D3229',
   },
   langBtn: {
-    position: 'absolute',
-    bottom: 40,
+    // Keep the language switch in normal flow instead of absolute positioning:
+    // on short landscape screens the scroll content can grow taller than the
+    // viewport, so an absolute bottom offset would overlap the Parent Mode card.
     alignSelf: 'center',
+    marginTop: 20,
+    marginBottom: 12,
   },
   langText: {
     fontSize: 16,

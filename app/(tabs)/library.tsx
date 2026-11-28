@@ -385,7 +385,7 @@ export default function LibraryScreen() {
       decor={false}
       wide={false}
       backgroundSource={isWide ? SCENE_BACKGROUNDS.library : undefined}
-      backgroundResizeMode="contain"
+      backgroundResizeMode="cover"
       backgroundShiftY={isWide ? SCENE_SHIFT_Y : undefined}
     >
       <View style={[styles.container, isWide && styles.containerWide]}>

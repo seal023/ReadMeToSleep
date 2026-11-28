@@ -452,7 +452,7 @@ export default function HomeTab() {
         decor={false}
         wide={false}
         backgroundSource={isWide ? HOME_SCENE : undefined}
-        backgroundResizeMode="contain"
+        backgroundResizeMode="cover"
         backgroundShiftY={isWide ? SCENE_SHIFT_Y : undefined}
       >
       <ScrollView
