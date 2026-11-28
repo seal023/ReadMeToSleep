@@ -15,13 +15,14 @@ export const SCENE_BACKGROUNDS: Record<string, any> = {
 
 /**
  * Downward nudge for the baked-in raccoon on compact landscape phones.
- * Cover fits the 3:2 scene by width, cropping ~120px off the top, which clips
- * the raccoon's ears. Shifting the image down by ~14% of screen height reveals
- * the ears again. The image extends well past the scene bottom, so no seam is
- * exposed. CartoonScreen ignores this on iPad, where cover barely crops at all.
+ * Cover fits the 3:2 scene by width and crops both top and bottom; a small
+ * downward shift reveals the ears without cutting off the feet or stool legs.
+ * Keep this modest (~20px on a 430pt-tall screen) - a larger value pushes the
+ * feet under the tab bar. iPad is exempt in CartoonScreen because cover barely
+ * crops there and any shift would expose a seam.
  * Negative value = downward (CartoonScreen negates it inside translateY).
  */
-export const SCENE_SHIFT_Y = -0.14;
+export const SCENE_SHIFT_Y = -0.05;
 
 /** Home scene image (static raccoon baked in; do not stack an animated Racco) */
 export const HOME_SCENE = SCENE_BACKGROUNDS.home;
