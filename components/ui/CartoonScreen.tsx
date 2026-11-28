@@ -67,7 +67,11 @@ export function CartoonScreen({
 }: CartoonScreenProps) {
   const { width, height } = useWindowDimensions();
   const isWide = width >= 768;
-  const sceneImageStyle: ImageStyle | undefined = backgroundShiftY
+  // Only compact landscape phones leave enough cover slack to shift the scene
+  // down without exposing the container. iPad landscape fills the frame almost
+  // exactly, so any shift would open a visible seam above the tab bar.
+  const canShiftScene = width < 1024 && width > height;
+  const sceneImageStyle: ImageStyle | undefined = backgroundShiftY && canShiftScene
     ? ({ transform: [{ translateY: -height * backgroundShiftY }] } as ImageStyle)
     : undefined;
 
