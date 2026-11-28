@@ -26,7 +26,7 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { useEntitlement } from '../../hooks/useEntitlement';
 import { CartoonScreen } from '../../components/ui/CartoonScreen';
 import { SceneRaccoLayer } from '../../components/ui/SceneRaccoLayer';
-import { SCENE_BACKGROUNDS, SCENE_SHIFT_Y } from '../../constants/sceneBackgrounds';
+import { SCENE_BACKGROUNDS, SCENE_PHONE, SCENE_SHIFT_Y } from '../../constants/sceneBackgrounds';
 import { ClayIcon } from '../../components/ui/ClayIcon';
 import Racco from '@/components/common/Racco';
 import { useRaccoGuide } from '@/hooks/useRaccoGuide';
@@ -279,6 +279,7 @@ export default function RecordScreen() {
       decor={false}
       wide={false}
       backgroundSource={isWide ? SCENE_BACKGROUNDS.record : undefined}
+      backgroundSourcePhone={isWide ? SCENE_PHONE.record : undefined}
       backgroundResizeMode="cover"
       backgroundShiftY={isWide ? SCENE_SHIFT_Y : undefined}
     >

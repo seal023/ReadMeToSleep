@@ -47,6 +47,12 @@ interface CartoonScreenProps {
    * Note: if the scene image has a baked-in static raccoon, do not stack an animated Racco.
    */
   backgroundSource?: any;
+  /**
+   * Compact-landscape variant of the same scene. Its bitmap is already cropped to
+   * the band a phone actually shows, so cover clips nothing and the baked-in
+   * raccoon keeps its head, feet and ground clearance. iPads keep the 3:2 asset.
+   */
+  backgroundSourcePhone?: any;
   /** Scene image resize mode, defaults to cover (fills landscape); use contain in portrait to keep the full composition */
   backgroundResizeMode?: ImageResizeMode;
   /** Fraction of screen height to shift the scene image upward (baked-in raccoon sits low in the frame) */
@@ -62,15 +68,20 @@ export function CartoonScreen({
   maxWidth = 920,
   contentStyle,
   backgroundSource,
+  backgroundSourcePhone,
   backgroundResizeMode = 'cover',
   backgroundShiftY,
 }: CartoonScreenProps) {
   const { width, height } = useWindowDimensions();
   const isWide = width >= 768;
+  // A phone in landscape shows only a ~2.5:1 band of a 3:2 scene, so it uses the
+  // pre-cropped variant; iPads keep the full 3:2 composition.
+  const compactLandscape = width > height && width < 1024;
+  const sceneSource = compactLandscape && backgroundSourcePhone ? backgroundSourcePhone : backgroundSource;
   // Only compact landscape phones leave enough cover slack to shift the scene
   // down without exposing the container. iPad landscape fills the frame almost
   // exactly, so any shift would open a visible seam above the tab bar.
-  const canShiftScene = width < 1024 && width > height;
+  const canShiftScene = compactLandscape && !backgroundSourcePhone;
   const sceneImageStyle: ImageStyle | undefined = backgroundShiftY && canShiftScene
     ? ({ transform: [{ translateY: -height * backgroundShiftY }] } as ImageStyle)
     : undefined;
@@ -84,9 +95,9 @@ export function CartoonScreen({
 
   return (
     <SafeAreaView style={[styles.flex, styles.safe]} edges={['left', 'right', 'bottom']}>
-      {backgroundSource ? (
+      {sceneSource ? (
         <ImageBackground
-          source={backgroundSource}
+          source={sceneSource}
           resizeMode={backgroundResizeMode}
           imageStyle={sceneImageStyle}
           style={styles.flex}
