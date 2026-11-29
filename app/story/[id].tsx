@@ -2715,7 +2715,7 @@ export default function StoryPlayScreen() {
         </Animated.View>
 
         <View style={[styles.raccoCorner, isLandscape && styles.raccoCornerL]}>
-          <Racco state="talking" size={isLandscape ? Math.round(winW * 0.24) : 110} />
+          <Racco state="sleeping" size={isLandscape ? Math.round(winW * 0.24) : 110} />
         </View>
       </View>
 

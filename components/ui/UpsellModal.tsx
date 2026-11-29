@@ -1,17 +1,16 @@
 /**
- * UpsellModal — 全局「升级会员」可爱弹窗
+ * UpsellModal - global upgrade prompt.
  * ---------------------------------------------------------------------------
- * 取代原来冷冰冰的原生 Alert：小浣熊（Racco）从卡片上方探出头，像它在跟
- * 孩子/家长说这句话，下方是气泡卡片 + 两个胶囊按钮。
+ * Replaces the plain native Alert with a friendly card and two capsule
+ * buttons. No mascot is shown here: the upgrade reason is about keeping the
+ * parent's voice, so a cartoon character should not speak for them.
  *
- * 由根布局 app/_layout.tsx 渲染一次即可；任意位置用 store/upsellStore 的
- * openUpsell({...}) 唤起。
+ * Rendered once by app/_layout.tsx; call openUpsell({...}) from upsellStore.
  */
 
 import React from 'react';
 import { Modal, View, Text, StyleSheet, TouchableOpacity, ScrollView, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
-import Racco from '@/components/common/Racco';
 import { COLORS } from '@/constants/theme';
 import { useUpsellStore } from '@/store/upsellStore';
 
@@ -22,7 +21,6 @@ export function UpsellModal() {
   const close = useUpsellStore((s) => s.close);
   const router = useRouter();
   const { height: screenH } = useWindowDimensions();
-  const isShort = screenH < 500; // 横屏矮屏：收起浣熊、缩小内边距
 
   const handleConfirm = () => {
     if (!payload) return;
@@ -59,13 +57,6 @@ export function UpsellModal() {
       <View style={styles.overlay}>
         {payload ? (
           <View style={styles.cardWrap}>
-            {/* 小浣熊探头：横屏矮屏收起，避免挤压卡片；竖屏保留探头效果 */}
-            {!isShort && (
-              <View style={styles.raccoWrap} pointerEvents="none">
-                <Racco state="talking" size={116} />
-              </View>
-            )}
-
             <ScrollView
               style={[styles.cardScroll, { maxHeight: screenH * 0.85 }]}
               contentContainerStyle={styles.card}
@@ -113,10 +104,6 @@ const styles = StyleSheet.create({
     maxWidth: 360,
     maxHeight: '90%',
     alignItems: 'center',
-  },
-  raccoWrap: {
-    zIndex: 2,
-    marginBottom: -46,
   },
   // 横屏矮屏可滚，避免标题/按钮被裁；flexGrow 让短内容仍垂直居中观感
   cardScroll: {

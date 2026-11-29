@@ -47,20 +47,21 @@ interface Slide {
   button: string;
 }
 
+// Voice-first copy: the parent's voice is the subject, the raccoon only listens.
 const SLIDES: Slide[] = [
   {
-    state: 'talking',
-    speech: 'Let me read your child a story tonight.',
+    state: 'listening',
+    speech: 'Your voice, waiting for them tonight.',
     button: 'Continue',
   },
   {
     state: 'listening',
-    speech: 'Record your voice once, and I will read in your voice.',
+    speech: 'Record once. Every story is read in your voice.',
     button: 'Continue',
   },
   {
-    state: 'happy',
-    speech: 'Your story is ready. Goodnight.',
+    state: 'sleeping',
+    speech: 'Goodnight, little one.',
     button: 'Get started',
   },
 ];

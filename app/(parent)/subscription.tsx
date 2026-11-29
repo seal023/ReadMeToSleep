@@ -12,7 +12,6 @@ import {
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useIAP } from '@/hooks/useIAP';
 import { useAuth } from '@/hooks/useAuth';
-import Racco from '@/components/common/Racco';
 import { CartoonScreen } from '@/components/ui/CartoonScreen';
 import { ScreenBackButton } from '@/components/ui/ScreenBackButton';
 import { COLORS, FONT } from '@/constants/theme';
@@ -227,11 +226,6 @@ export default function SubscriptionPage() {
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <ScreenBackButton onPress={() => (router.canGoBack() ? router.back() : router.replace('/(parent)/hub'))} />
       <View style={styles.page}>
-      {/* Racco 吉祥物 */}
-      <View style={styles.raccoTop}>
-        <Racco state="happy" size={90} />
-      </View>
-
       {/* 当前订阅状态 */}
       <View style={styles.statusCard}>
         <Text style={styles.statusLabel}>{t('sub.currentTitle')}</Text>
@@ -438,7 +432,6 @@ const styles = StyleSheet.create({
   content: { padding: 20, paddingBottom: 40 },
   /** iPad 横屏：内容居中一条，避免表格和方案卡被拉得过宽 */
   page: { width: '100%', maxWidth: 860, alignSelf: 'center' },
-  raccoTop: { alignItems: 'center', marginBottom: 8 },
   sectionTitle: { fontSize: 17, color: COLORS.purple, marginVertical: 8, fontFamily: FONT.rounded },
   priceHint: { fontSize: 11, color: '#A8988A', marginBottom: 8, textAlign: 'center' },
   statusCard: {
