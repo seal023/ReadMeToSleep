@@ -255,18 +255,28 @@ export default function RecordScreen() {
 
   if (locked) {
     return (
-      <CartoonScreen gradient="day" decor>
-        <View style={styles.lockedWrap}>
-          {/* 免费版锁屏：用 starBig（会员权益）替代不存在的 lock 图标，避免 source=undefined */}
-          <ClayIcon name="starBig" size={60} />
-          <Text style={styles.lockedTitle}>{t('gate.storyFreeTitle')}</Text>
-          <Text style={styles.lockedMsg}>{t('gate.storyFreeMsg')}</Text>
-          <TouchableOpacity
-            style={styles.lockedBtn}
-            onPress={() => router.push('/(parent)/subscription?plan=yearly')}
-          >
-            <Text style={styles.lockedBtnText}>{t('gate.viewPlans')}</Text>
-          </TouchableOpacity>
+      <CartoonScreen
+        gradient="day"
+        decor={false}
+        wide={false}
+        backgroundSource={isWide ? SCENE_BACKGROUNDS.record : undefined}
+        backgroundSourcePhone={isWide ? SCENE_PHONE.record : undefined}
+        backgroundResizeMode="cover"
+      >
+        <View style={[styles.lockedWrap, isWide && styles.lockedWrapWide]}>
+          {/* Semi-transparent card keeps the gate copy readable on top of the scene. */}
+          <View style={[styles.lockedCard, isWide && styles.lockedCardWide]}>
+            {/* 免费版锁屏：用 starBig（会员权益）替代不存在的 lock 图标，避免 source=undefined */}
+            <ClayIcon name="starBig" size={60} />
+            <Text style={styles.lockedTitle}>{t('gate.storyFreeTitle')}</Text>
+            <Text style={styles.lockedMsg}>{t('gate.storyFreeMsg')}</Text>
+            <TouchableOpacity
+              style={styles.lockedBtn}
+              onPress={() => router.push('/(parent)/subscription?plan=yearly')}
+            >
+              <Text style={styles.lockedBtnText}>{t('gate.viewPlans')}</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </CartoonScreen>
     );
@@ -460,6 +470,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 32,
     minHeight: 360,
+  },
+  // Keep the card in the right column in landscape so the baked-in raccoon
+  // on the left stays visible, matching the layout of the other five pages.
+  lockedWrapWide: {
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    paddingRight: 18,
+    paddingVertical: 10,
+  },
+  // Frosted card so the paywall text stays legible above the baked-in scene.
+  lockedCard: {
+    width: '100%',
+    maxWidth: 520,
+    alignItems: 'center',
+    paddingVertical: 28,
+    paddingHorizontal: 26,
+    borderRadius: 28,
+    backgroundColor: 'rgba(255,252,247,0.88)',
+  },
+  lockedCardWide: {
+    width: '52%',
+    maxWidth: 560,
   },
   lockedTitle: { fontSize: 20, fontWeight: 'bold', color: COLORS.text, marginTop: 16, textAlign: 'center' },
   lockedMsg: {
