@@ -1,0 +1,128 @@
+# -*- coding: utf-8 -*-
+"""Build phone-landscape assets from the regenerated clay scenes (v3).
+
+The regenerated images are 3:2, but a compact landscape phone shows only a
+~2.49:1 band (the middle ~60% of the height). `cover` therefore clips anything
+near the top or bottom of the frame. Instead of a runtime offset, the crop is
+baked into each asset here:
+
+  * the visible band is centred on the raccoon's measured bounding box;
+  * the band is sized so the raccoon stays inside it with a little margin;
+  * when the required band is wider than the source, the missing columns on the
+    right are filled with the existing defocused-mirror fill (that area sits
+    behind the card column on screen).
+
+The 3:2 images used by iPad are written separately; this script only produces
+the phone variants (`scene_*_phone.png`).
+"""
+import os
+import numpy as np
+from PIL import Image, ImageFilter
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(BASE, "..", ".."))
+SCENES = os.path.join(ROOT, "assets", "scenes")
+CLEAN = os.path.join(BASE, "new_scenes_clean")
+
+VIEW_W, VIEW_H, BAR = 932, 430, 56
+SCENE_H = VIEW_H - BAR
+BAND_FACTOR = SCENE_H / VIEW_W          # ~0.4013
+
+# top/bottom are the raccoon's vertical bounds in the ORIGINAL clean image.
+# ratio = raccoon height as a share of the visible band (0.9 leaves ~5% margin
+# above and below, which is enough to keep ears and feet clear).
+SOURCES = {
+    # x_shift moves the crop window right, so the subject sits further left.
+    "home":     dict(top=540,  bottom=1230, ratio=0.86, x_shift=400),
+    "create":   dict(top=300,  bottom=1180, ratio=0.90),
+    "library":  dict(top=200,  bottom=1100, ratio=0.90),
+    "stories":  dict(top=240,  bottom=1400, ratio=0.90),
+    "record":   dict(top=290,  bottom=1000, ratio=0.90),
+    "settings": dict(top=260,  bottom=960,  ratio=0.90),
+}
+
+
+def soften_edge(img, width=180, max_blur=30):
+    """Gradually defocus the real right edge so the mirrored fill has no seam."""
+    w, h = img.size
+    width = min(width, w)
+    levels = [0, max_blur * 0.4, max_blur * 0.75, max_blur]
+    stack = [np.array(img.filter(ImageFilter.GaussianBlur(r))).astype(np.float32)
+             for r in levels]
+    x0 = w - width
+    pos = np.linspace(0, len(levels) - 1, width)
+    cols = np.array(img).astype(np.float32)
+    for i in range(width):
+        a = float(np.clip(pos[i], 0, len(levels) - 1))
+        k = min(int(a), len(levels) - 2)
+        f = a - k
+        cols[:, x0 + i, :] = stack[k][:, x0 + i, :] * (1 - f) + stack[k + 1][:, x0 + i, :] * f
+    return Image.fromarray(np.clip(cols, 0, 255).astype(np.uint8))
+
+
+def pad_right(img, extra, levels=(30, 44, 60, 78, 96)):
+    """Extend the frame to the right with a heavily defocused mirror of its edge."""
+    if extra <= 0:
+        return img
+    img = soften_edge(img)
+    w, h = img.size
+    base = img.crop((max(0, w - extra), 0, w, h))
+    if base.width < extra:
+        tiled = Image.new("RGB", (extra, h))
+        x = 0
+        while x < extra:
+            tiled.paste(base, (x, 0))
+            x += base.width
+        base = tiled
+    base = base.transpose(Image.FLIP_LEFT_RIGHT)
+    stack = [np.array(base.filter(ImageFilter.GaussianBlur(r))).astype(np.float32)
+             for r in levels]
+    fill = np.zeros((h, extra, 3), np.float32)
+    pos = np.linspace(0, len(stack) - 1, extra)
+    for x in range(extra):
+        i = min(int(pos[x]), len(stack) - 2)
+        f = pos[x] - i
+        fill[:, x, :] = stack[i][:, x, :] * (1 - f) + stack[i + 1][:, x, :] * f
+    fill *= (1.0 - 0.05 * np.linspace(0, 1, extra) ** 2)[None, :, None]
+    fill += np.random.default_rng(5).normal(0, 1.0, (h, extra, 1))
+    fill = Image.fromarray(np.clip(fill, 0, 255).astype(np.uint8))
+    out = Image.new("RGB", (w + extra, h))
+    out.paste(img, (0, 0))
+    out.paste(fill, (w, 0))
+    return out
+
+
+def build(key):
+    cfg = SOURCES[key]
+    src = Image.open(os.path.join(CLEAN, key + ".png")).convert("RGB")
+    sw, sh = src.size
+    top, bottom = cfg["top"], cfg["bottom"]
+    span = bottom - top
+
+    band = span / cfg["ratio"]
+    W = int(round(band / BAND_FACTOR))
+    H = min(int(round(band * 1.32)), sh)
+    crop_top = int(round((top + bottom) / 2 - H / 2))
+    crop_top = max(0, min(crop_top, sh - H))
+
+    sx = cfg.get("x_shift", 0)
+    crop_w = min(W, sw - sx)
+    tile = src.crop((sx, crop_top, sx + crop_w, crop_top + H))
+    asset = pad_right(tile, W - crop_w)
+
+    out = os.path.join(SCENES, "scene_%s_phone.png" % key)
+    asset.save(out, optimize=True)
+
+    band_px = BAND_FACTOR * W
+    band_top = (H - band_px) / 2
+    head = (top - crop_top - band_top) / band_px
+    foot = (band_top + band_px - (bottom - crop_top)) / band_px
+    join = round(crop_w / W * 100) if W > crop_w else 100
+    print("%-9s -> %dx%d  pad %4d (join @%d%%)  raccoon %.1f%% of band  head %.1f%% foot %.1f%%"
+          % (key, W, H, W - crop_w, join, span / band_px * 100, head * 100, foot * 100))
+    return out
+
+
+if __name__ == "__main__":
+    for k in SOURCES:
+        build(k)
