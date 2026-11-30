@@ -10,6 +10,7 @@ import {
   Animated,
   useWindowDimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { generateStory } from '@/services/ai';
 import { saveStory, getSensitiveWords } from '@/services/storage';
@@ -39,6 +40,10 @@ export default function CreateScreen() {
   const { t, language: uiLang } = useLanguage();
   const { width: screenW, height: screenH } = useWindowDimensions();
   const isWide = screenW >= 768 && screenW > screenH;
+  const insets = useSafeAreaInsets();
+  // v134 feedback: the raccoon's ears were hidden behind the status bar / Dynamic Island
+  // in portrait. CartoonScreen excludes the top safe area, so the page adds it itself.
+  const topPad = isWide ? 0 : insets.top;
 
   const [theme, setTheme] = useState('');
   const [protagonist, setProtagonist] = useState('');
@@ -264,7 +269,7 @@ export default function CreateScreen() {
       backgroundResizeMode="cover"
       backgroundShiftY={isWide ? SCENE_SHIFT_Y : undefined}
     >
-      <ScrollView style={styles.container} contentContainerStyle={[styles.content, isWide && styles.contentWide]}>
+      <ScrollView style={styles.container} contentContainerStyle={[styles.content, !isWide && { paddingTop: topPad + 12 }, isWide && styles.contentWide]}>
       {!isWide && <View style={styles.raccoWrap}>
         {/* v79 修复：光环/星星原先绝对定位在「占满整行」的容器里，会飘到左上角且显得巨大。
             现在包一层与浣熊等宽的定尺容器，环只绕在头顶，直径也从 130 收到 78。 */}

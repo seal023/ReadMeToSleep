@@ -266,8 +266,10 @@ export default function RecordScreen() {
         <View style={[styles.lockedWrap, isWide && styles.lockedWrapWide]}>
           {/* Semi-transparent card keeps the gate copy readable on top of the scene. */}
           <View style={[styles.lockedCard, isWide && styles.lockedCardWide]}>
+            {/* v134 feedback: a raccoon above the star makes the paywall warmer and on-brand. */}
+            <Racco state="listening" size={112} anim="listen" />
             {/* 免费版锁屏：用 starBig（会员权益）替代不存在的 lock 图标，避免 source=undefined */}
-            <ClayIcon name="starBig" size={60} />
+            <ClayIcon name="starBig" size={52} style={styles.lockedStar} />
             <Text style={styles.lockedTitle}>{t('gate.storyFreeTitle')}</Text>
             <Text style={styles.lockedMsg}>{t('gate.storyFreeMsg')}</Text>
             <TouchableOpacity
@@ -493,7 +495,8 @@ const styles = StyleSheet.create({
     width: '52%',
     maxWidth: 560,
   },
-  lockedTitle: { fontSize: 20, fontWeight: 'bold', color: COLORS.text, marginTop: 16, textAlign: 'center' },
+  lockedStar: { marginTop: 8 },
+  lockedTitle: { fontSize: 20, fontWeight: 'bold', color: COLORS.text, marginTop: 12, textAlign: 'center' },
   lockedMsg: {
     fontSize: 14,
     lineHeight: 22,

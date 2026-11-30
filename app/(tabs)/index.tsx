@@ -12,6 +12,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -90,13 +91,7 @@ function getGreetingKey(): string {
 
 export default function HomeTab() {
   const { t, language } = useLanguage();
-  /**
-   * 会员状态（v84 反馈 #6）：已经是会员就不再顶上「升级会员」卡片，
-   * 只有未订阅 / 订阅过期时才出现，避免付费用户天天被推销。
-   * snapshot 为 null 表示还在读（含 IAP 校验），此期间先不显示，避免闪一下又消失。
-   */
-  const { snapshot, refresh: refreshEntitlement, showPaywall } = useEntitlement();
-  const showPremiumCard = snapshot ? !snapshot.premium : false;
+  const { refresh: refreshEntitlement, showPaywall } = useEntitlement();
 
   /**
    * 今日推荐（v95 反馈）
@@ -170,6 +165,10 @@ export default function HomeTab() {
   // Scene background only in true landscape: an iPad in portrait is tall, so a cover-scene
   // would crop the baked-in raccoon on the left. Portrait keeps the animated raccoon layout.
   const isWide = screenW >= 768 && screenW > screenH;
+  const insets = useSafeAreaInsets();
+  // v134 feedback: the greeting was hidden under the status bar / Dynamic Island in
+  // portrait. CartoonScreen excludes the top inset, so shift the whole page down here.
+  const topPad = isWide ? 0 : insets.top;
 
   // 小浣熊向导：首页不自动播（避开每日问候），点浣熊才说话 + 气泡 + 动作
   const guide = useRaccoGuide({ enterFrom: 'none', gesture: 'wave' });
@@ -458,7 +457,7 @@ export default function HomeTab() {
       >
       <ScrollView
         style={styles.container}
-        contentContainerStyle={[styles.content, isWide && styles.contentWide]}
+        contentContainerStyle={[styles.content, !isWide && { paddingTop: topPad }, isWide && styles.contentWide]}
       >
       {/* Greeting sits with the card column in landscape; the left side is reserved for the static scene raccoon */}
       <View style={styles.greetingSection}>
@@ -482,24 +481,9 @@ export default function HomeTab() {
         </ElasticPressable>
       )}
 
-      {/* 会员入口：只在未订阅 / 已过期时出现（已是会员就不再推销，v84 反馈 #6） */}
-      {showPremiumCard && (
-        <ElasticPressable
-          style={styles.frameWrap}
-          onPress={() => router.push('/(parent)/subscription?plan=yearly')}
-          pressScale={0.94}
-          bounciness={14}
-        >
-          <ClayFrame tone="lemon" hanger innerStyle={styles.frameInnerRow}>
-            <Text style={styles.premiumEmoji}>💎</Text>
-            <View style={styles.premiumTextWrap}>
-              <Text style={styles.premiumTitle}>{t('home.premium.title')}</Text>
-              <Text style={styles.premiumDesc}>{t('home.premium.desc')}</Text>
-            </View>
-            <Text style={styles.premiumCta}>{t('home.premium.cta')}</Text>
-          </ClayFrame>
-        </ElasticPressable>
-      )}
+      {/* v134 feedback: the always-on upgrade card is removed. Upgrade is now
+          prompted only when the child actually uses a members-only feature
+          (handled by showPaywall in openCreate / openTravel / openRecent). */}
 
       {/* 声音克隆：产品灵魂，常驻渲染、永不消失（v79：去掉可收起的临时状态） */}
       <ClayFrame tone="grape" style={styles.frameWrap} innerStyle={styles.cloneBanner}>
@@ -522,6 +506,23 @@ export default function HomeTab() {
             <Text style={styles.cloneBannerCtaText}>
               {hasCloned ? t('home.cloneBanner.manage') : t('home.cloneBanner.cta')}
             </Text>
+          </TouchableOpacity>
+        </View>
+      </ClayFrame>
+
+      {/* v134 feedback: AI story creation is the main feature. Give it a full-size
+          card right next to the voice-clone card instead of a tiny bottom icon. */}
+      <ClayFrame tone="lemon" style={styles.frameWrap} innerStyle={styles.cloneBanner}>
+        <View style={styles.cloneBannerTextWrap}>
+          <View style={styles.cloneBannerTitleRow}>
+            <ClayIcon name="starBig" size={34} />
+            <Text style={styles.cloneBannerTitle}>{t('home.aiCreate.title')}</Text>
+          </View>
+          <Text style={styles.cloneBannerDesc}>{t('home.aiCreate.desc')}</Text>
+        </View>
+        <View style={styles.cloneBannerActions}>
+          <TouchableOpacity style={styles.cloneBannerCta} onPress={openCreate}>
+            <Text style={styles.cloneBannerCtaText}>{t('home.aiCreate.cta')}</Text>
           </TouchableOpacity>
         </View>
       </ClayFrame>
