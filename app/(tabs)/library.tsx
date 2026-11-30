@@ -11,6 +11,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Racco from '../../components/common/Racco';
 import { CartoonScreen } from '../../components/ui/CartoonScreen';
 import { SceneRaccoLayer } from '../../components/ui/SceneRaccoLayer';
@@ -148,10 +149,13 @@ export default function LibraryScreen() {
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
   /**
-   * v100 反馈 #2：手机横屏时顶部几乎贴边（搜索框紧贴屏幕上沿），看着很压抑。
-   * CartoonScreen 里的 SafeAreaView 在横屏下顶边安全区为 0，页面得自己让出留白。
+   * v100: landscape needed a manual top pad because the SafeAreaView skips the
+   * top edge. v133 feedback: in PORTRAIT the raccoon and search box were jammed
+   * under the status bar (its ears overlapped the clock), because 10pt is far
+   * less than the real status-bar height. Use the measured inset in portrait.
    */
-  const headerPadTop = isLandscape ? 16 : 10;
+  const insets = useSafeAreaInsets();
+  const headerPadTop = isLandscape ? 16 : insets.top + 6;
   // 横屏手机 / iPad：卡片两列，一次能看到更多
   const twoCols = width >= 700 || isLandscape;
   const [filterOpen, setFilterOpen] = useState(false);

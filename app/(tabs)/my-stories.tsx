@@ -9,6 +9,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Link, router, useFocusEffect } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getStories, deleteStory } from '../../services/storage';
 import { getProgress } from '../../services/storage';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -34,12 +35,14 @@ const BADGES = [
 export default function MyStoriesScreen() {
   const { t } = useLanguage();
   /**
-   * v100 反馈 #2：横屏时顶部三段 Tab 紧贴屏幕上沿，看着压抑。
-   * 与故事库一致：横屏补 16pt 顶部留白（竖屏不动）。
+   * v100: landscape needed a manual 16pt top pad (SafeAreaView skips the top
+   * edge). v133 feedback: in PORTRAIT the tab bar sat under the status bar /
+   * Dynamic Island, so use the measured top inset there.
    */
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
-  const topPad = isLandscape ? 16 : 0;
+  const insets = useSafeAreaInsets();
+  const topPad = isLandscape ? 16 : insets.top;
   const [tab, setTab] = useState<Tab>('created');
   const [stories, setStories] = useState<Story[]>([]);
   const [progress, setProgress] = useState<Progress | null>(null);
