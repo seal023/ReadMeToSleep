@@ -14,16 +14,30 @@ import { getStories, deleteStory } from '../../services/storage';
 import { getProgress } from '../../services/storage';
 import { useLanguage } from '../../hooks/useLanguage';
 import { CartoonScreen } from '../../components/ui/CartoonScreen';
+import { ClayIcon, type ClayIconName } from '../../components/ui/ClayIcon';
+import { ClayFrame, type ClayFrameTone } from '../../components/ui/ClayFrame';
 import { SCENE_BACKGROUNDS, SCENE_PHONE, SCENE_SHIFT_Y } from '../../constants/sceneBackgrounds';
+import { COLORS } from '@/constants/theme';
 import type { Story, Progress } from '../../types';
 
 type Tab = 'created' | 'recorded' | 'checkins';
 
-const TABS: { key: Tab; labelKey: string }[] = [
-  { key: 'created', labelKey: 'myStories.tab.created' },
-  { key: 'recorded', labelKey: 'myStories.tab.recorded' },
-  { key: 'checkins', labelKey: 'myStories.tab.checkins' },
+const TABS: { key: Tab; labelKey: string; icon: ClayIconName; tone: ClayFrameTone }[] = [
+  { key: 'created', labelKey: 'myStories.tab.created', icon: 'starBig', tone: 'lemon' },
+  { key: 'recorded', labelKey: 'myStories.tab.recorded', icon: 'mic', tone: 'peach' },
+  { key: 'checkins', labelKey: 'myStories.tab.checkins', icon: 'tent', tone: 'mint' },
 ];
+
+// Colored glass behind the selected tile, so the active tab reads at a glance.
+const ACTIVE_GLASS: Record<ClayFrameTone, string> = {
+  cream: COLORS.cardSoft,
+  peach: COLORS.orangeLight,
+  pink: COLORS.pinkLight,
+  grape: COLORS.purpleLight,
+  mint: COLORS.mintLight,
+  sky: COLORS.skyBlueLight,
+  lemon: COLORS.yellowLight,
+};
 
 const BADGES = [
   { key: 'flag', emoji: '🚩', labelKey: 'badge.flag' },
@@ -182,19 +196,36 @@ export default function MyStoriesScreen() {
       backgroundShiftY={isWide ? SCENE_SHIFT_Y : undefined}
     >
       <View style={[styles.container, { paddingTop: topPad }, isWide && styles.containerWide]}>
-      {/* Tab bar */}
-      <View style={styles.tabBar}>
-        {TABS.map(tabItem => (
-          <TouchableOpacity
-            key={tabItem.key}
-            style={[styles.tab, tab === tabItem.key && styles.tabActive]}
-            onPress={() => setTab(tabItem.key)}
-          >
-            <Text style={[styles.tabLabel, tab === tabItem.key && styles.tabLabelActive]}>
-              {t(tabItem.labelKey)}
-            </Text>
-          </TouchableOpacity>
-        ))}
+      {/* Tab grid: three big clay tiles so kids can see and tap each section clearly. */}
+      <View style={[styles.tabGrid, isWide && styles.tabGridWide]}>
+        {TABS.map(tabItem => {
+          const active = tab === tabItem.key;
+          return (
+            <TouchableOpacity
+              key={tabItem.key}
+              activeOpacity={0.85}
+              onPress={() => setTab(tabItem.key)}
+              style={styles.tabSlot}
+            >
+              <ClayFrame
+                tone={tabItem.tone}
+                nails={false}
+                glassColor={active ? ACTIVE_GLASS[tabItem.tone] : undefined}
+                style={[styles.tabFrame, active && styles.tabFrameActive]}
+                innerStyle={[styles.tabInner, isWide && styles.tabInnerWide]}
+              >
+                <ClayIcon
+                  name={tabItem.icon}
+                  size={isWide ? 54 : 44}
+                  style={active ? undefined : styles.tabIconIdle}
+                />
+                <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>
+                  {t(tabItem.labelKey)}
+                </Text>
+              </ClayFrame>
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       {/* Content */}
@@ -282,30 +313,56 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     marginRight: 18,
   },
-  tabBar: {
+  // Three clay tiles: each holds an icon + label; the active one is enlarged
+  // and tinted so pre-readers can tell which section they are in.
+  tabGrid: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    marginHorizontal: 16,
-    marginTop: 16,
-    borderRadius: 18,
-    padding: 4,
+    gap: 10,
+    width: '100%',
+    maxWidth: 820,
+    alignSelf: 'center',
+    paddingHorizontal: 16,
+    marginBottom: 4,
   },
-  tab: {
+  tabGridWide: {
+    gap: 18,
+    paddingHorizontal: 0,
+    marginTop: 6,
+    marginBottom: 10,
+  },
+  tabSlot: {
     flex: 1,
-    paddingVertical: 10,
-    alignItems: 'center',
-    borderRadius: 18,
   },
-  tabActive: {
-    backgroundColor: '#F2827F',
+  tabFrame: {
+    width: '100%',
+  },
+  tabFrameActive: {
+    transform: [{ scale: 1.04 }],
+    borderWidth: 2,
+    borderColor: COLORS.pink,
+  },
+  tabInner: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 96,
+    paddingVertical: 10,
+    gap: 4,
+  },
+  tabInnerWide: {
+    minHeight: 116,
+  },
+  tabIconIdle: {
+    opacity: 0.62,
   },
   tabLabel: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#A8988A',
+    textAlign: 'center',
   },
   tabLabelActive: {
-    color: '#FFF',
+    color: COLORS.text,
+    fontSize: 14,
   },
   card: {
     flexDirection: 'row',
