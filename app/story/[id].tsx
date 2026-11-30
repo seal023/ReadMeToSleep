@@ -19,6 +19,7 @@ import {
   type DimensionValue,
 } from 'react-native';
 import { useLocalSearchParams, router, useFocusEffect } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import * as StoreReview from 'expo-store-review';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -175,6 +176,11 @@ export default function StoryPlayScreen() {
    */
   const { width: winW, height: winH } = useWindowDimensions();
   const isLandscape = winW > winH;
+  // The back arrow sits at the very top of the player. Without the top inset it
+  // lands under the status bar / Dynamic Island, where the system eats the tap
+  // and the arrow appears dead. Shift the content down only in portrait.
+  const insets = useSafeAreaInsets();
+  const headerTopPad = isLandscape ? 0 : insets.top;
 
   const [phase, setPhase] = useState<Phase>('loading');
   /**
@@ -2424,7 +2430,11 @@ export default function StoryPlayScreen() {
       <CartoonScreen gradient="day" decor>
         <View style={styles.loadingContainer}>
           <Text style={styles.errorText}>❌ {error}</Text>
-          <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+          <TouchableOpacity
+            style={styles.backBtn}
+            onPress={() => router.back()}
+            hitSlop={{ top: 16, bottom: 16, left: 16, right: 16 }}
+          >
             <Text style={styles.backBtnText}>{t('common.back')}</Text>
           </TouchableOpacity>
         </View>
@@ -2494,7 +2504,7 @@ export default function StoryPlayScreen() {
 
     return (
       <CartoonScreen gradient="day" decor>
-        <View style={[styles.container, isLandscape && styles.containerL]}>
+        <View style={[styles.container, !isLandscape && { paddingTop: headerTopPad + 12 }, isLandscape && styles.containerL]}>
         <Animated.View
           pointerEvents="none"
           style={[
@@ -2506,7 +2516,11 @@ export default function StoryPlayScreen() {
           ]}
         />
         <View style={[styles.headerRow, isLandscape && styles.headerRowL]}>
-          <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+          <TouchableOpacity
+            style={styles.backBtn}
+            onPress={() => router.back()}
+            hitSlop={{ top: 16, bottom: 16, left: 16, right: 16 }}
+          >
             <Text style={styles.backBtnText}>←</Text>
           </TouchableOpacity>
           <Text style={[styles.title, isLandscape && styles.titleL]}>{storyTitle || t('story.defaultTitle')}</Text>

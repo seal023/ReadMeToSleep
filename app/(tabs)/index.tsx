@@ -425,10 +425,6 @@ export default function HomeTab() {
    * 免费版门禁：AI 生成故事 / 旅行打卡 都是会员专属功能（entitlement.ts 已拦截）。
    * 这里在首页入口处提前拦截，免费用户点击即弹付费窗引导订阅，会员正常进入。
    */
-  const openCreate = async () => {
-    const gate = await checkStoryGate();
-    if (showPaywall(gate)) router.push('/(tabs)/create');
-  };
   const openTravel = async () => {
     const gate = await checkCheckInGate();
     if (showPaywall(gate)) router.push('/story/travel-checkin');
@@ -481,9 +477,9 @@ export default function HomeTab() {
         </ElasticPressable>
       )}
 
-      {/* v134 feedback: the always-on upgrade card is removed. Upgrade is now
-          prompted only when the child actually uses a members-only feature
-          (handled by showPaywall in openCreate / openTravel / openRecent). */}
+      {/* The always-on upgrade card is gone. Upgrade is prompted only when the
+          child actually uses a members-only feature (showPaywall in the create
+          screen / openTravel / openRecent). */}
 
       {/* 声音克隆：产品灵魂，常驻渲染、永不消失（v79：去掉可收起的临时状态） */}
       <ClayFrame tone="grape" style={styles.frameWrap} innerStyle={styles.cloneBanner}>
@@ -510,8 +506,8 @@ export default function HomeTab() {
         </View>
       </ClayFrame>
 
-      {/* v134 feedback: AI story creation is the main feature. Give it a full-size
-          card right next to the voice-clone card instead of a tiny bottom icon. */}
+      {/* Row 2: AI creation. Tap goes straight to the create screen; the paywall
+          is triggered there only when a child actually generates a story. */}
       <ClayFrame tone="lemon" style={styles.frameWrap} innerStyle={styles.cloneBanner}>
         <View style={styles.cloneBannerTextWrap}>
           <View style={styles.cloneBannerTitleRow}>
@@ -521,7 +517,10 @@ export default function HomeTab() {
           <Text style={styles.cloneBannerDesc}>{t('home.aiCreate.desc')}</Text>
         </View>
         <View style={styles.cloneBannerActions}>
-          <TouchableOpacity style={styles.cloneBannerCta} onPress={openCreate}>
+          <TouchableOpacity
+            style={styles.cloneBannerCta}
+            onPress={() => router.push('/(tabs)/create')}
+          >
             <Text style={styles.cloneBannerCtaText}>{t('home.aiCreate.cta')}</Text>
           </TouchableOpacity>
         </View>
@@ -573,40 +572,22 @@ export default function HomeTab() {
       {/* 需求 5：等级与奖励进度 */}
       <LevelCard />
 
-      <View style={styles.actions}>
-        <TouchableOpacity
-          style={styles.actionSlot}
-          activeOpacity={0.85}
-          onPress={() => router.push('/(tabs)/library')}
-        >
-          <ClayFrame tone="peach" nails={false} innerStyle={styles.actionInner}>
-            <ClayIcon name="book" size={38} style={styles.actionArt} />
-            <Text style={styles.actionLabel}>{t('home.quickListen')}</Text>
-          </ClayFrame>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.actionSlot}
-          activeOpacity={0.85}
-          onPress={openCreate}
-        >
-          <ClayFrame tone="lemon" nails={false} innerStyle={styles.actionInner}>
-            <ClayIcon name="starBig" size={38} style={styles.actionArt} />
-            <Text style={styles.actionLabel}>{t('home.quickCreate')}</Text>
-          </ClayFrame>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.actionSlot}
-          activeOpacity={0.85}
-          onPress={openTravel}
-        >
-          <ClayFrame tone="mint" nails={false} innerStyle={styles.actionInner}>
-            <ClayIcon name="tent" size={38} style={styles.actionArt} />
-            <Text style={styles.actionLabel}>{t('home.quickTravel')}</Text>
-          </ClayFrame>
-        </TouchableOpacity>
-      </View>
+      {/* Row 5: travel check-in. The old three-icon shortcut row is gone; each
+          main feature now gets its own full-width card in a fixed order. */}
+      <ClayFrame tone="mint" style={styles.frameWrap} innerStyle={styles.cloneBanner}>
+        <View style={styles.cloneBannerTextWrap}>
+          <View style={styles.cloneBannerTitleRow}>
+            <ClayIcon name="tent" size={34} />
+            <Text style={styles.cloneBannerTitle}>{t('home.quickTravel')}</Text>
+          </View>
+          <Text style={styles.cloneBannerDesc}>{t('home.travelCard.desc')}</Text>
+        </View>
+        <View style={styles.cloneBannerActions}>
+          <TouchableOpacity style={styles.cloneBannerCta} onPress={openTravel}>
+            <Text style={styles.cloneBannerCtaText}>{t('home.guide.travel')}</Text>
+          </TouchableOpacity>
+        </View>
+      </ClayFrame>
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>{t('home.recentStories')}</Text>
@@ -880,44 +861,6 @@ const styles = StyleSheet.create({
   },
   recSpeakEmoji: {
     fontSize: 20,
-  },
-
-  actions: {
-    flexDirection: 'row',
-    gap: 10,
-    paddingHorizontal: 24,
-    marginBottom: 24,
-  },
-  /** Tap slots for the three shortcuts (shell by ClayFrame) */
-  actionSlot: {
-    flex: 1,
-  },
-  /** Shortcut content area: icon stacked above label */
-  actionInner: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 4,
-    minHeight: 104,
-  },
-  actionEmoji: {
-    fontSize: 28,
-    marginBottom: 6,
-  },
-  /** 粘土贴图：补一点投影 + 底部间距，替代原来的 emoji 字号占位 */
-  actionArt: {
-    marginBottom: 6,
-    shadowColor: COLORS.shadow,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.16,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  actionLabel: {
-    fontSize: 16,
-    fontFamily: FONT.rounded,
-    color: COLORS.text,
-    textAlign: 'center',
   },
 
   section: {
