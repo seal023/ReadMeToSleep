@@ -132,34 +132,47 @@ export function CartoonScreen({
   ].filter(Boolean) as ViewStyle[];
 
   return (
-    <SafeAreaView style={[styles.flex, styles.safe]} edges={['left', 'right', 'bottom']}>
+    <View style={styles.flex}>
+      {/*
+        The scene must bleed to the physical screen edges: a SafeAreaView pads
+        left/right by ~62pt in phone landscape, which exposed a cream strip
+        beside the artwork. The image is therefore a sibling of the safe area,
+        sized explicitly. Absolute insets alone are not enough on Fabric — the
+        image then falls back to its intrinsic bitmap size (1600x848) and shows
+        the raccoon at ~2x zoom, which is the bug visible in build 136.
+      */}
       {sceneSource ? (
-        <View style={styles.flex}>
-          <Animated.Image
-            source={sceneSource}
-            resizeMode={backgroundResizeMode}
-            style={[styles.sceneFill, { transform: sceneTransform }]}
-          />
+        <Animated.Image
+          source={sceneSource}
+          resizeMode={backgroundResizeMode}
+          style={[styles.sceneFill, { width, height }, { transform: sceneTransform }]}
+        />
+      ) : null}
+      <SafeAreaView
+        style={[styles.flex, sceneSource ? undefined : styles.safe]}
+        edges={['left', 'right', 'bottom']}
+      >
+        {sceneSource ? (
           <View style={content}>{children}</View>
-        </View>
-      ) : (
-        <GradientBackground
-          colors={GRADIENTS[gradient]}
-          decor={decor}
-          decorVariant={decorVariant}
-          style={styles.flex}
-        >
-          <View style={content}>{children}</View>
-        </GradientBackground>
-      )}
-    </SafeAreaView>
+        ) : (
+          <GradientBackground
+            colors={GRADIENTS[gradient]}
+            decor={decor}
+            decorVariant={decorVariant}
+            style={styles.flex}
+          >
+            <View style={content}>{children}</View>
+          </GradientBackground>
+        )}
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  // Scene image fills the container; content sits above it in a sibling View.
-  sceneFill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  // Scene image is positioned at the top-left with an explicit size (see render).
+  sceneFill: { position: 'absolute', top: 0, left: 0 },
   safe: { backgroundColor: COLORS.cream },
   // iPad 横屏：内容限宽居中，避免超宽屏拉伸
   wideContent: {
