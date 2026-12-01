@@ -64,6 +64,13 @@ interface CartoonScreenProps {
    * color-key artifacts. Opt-in per page.
    */
   sceneBreath?: boolean;
+  /**
+   * Whether the content should also avoid the bottom safe area. In a tab screen
+   * the navigator already subtracts the tab bar (which itself absorbs the home
+   * indicator), so insetting again leaves a strip of scene between the last card
+   * and the bar, and scrolling content looks cut short. Pass false on tab pages.
+   */
+  safeBottom?: boolean;
 }
 
 export function CartoonScreen({
@@ -79,6 +86,7 @@ export function CartoonScreen({
   backgroundResizeMode = 'cover',
   backgroundShiftY,
   sceneBreath = false,
+  safeBottom = true,
 }: CartoonScreenProps) {
   const { width, height } = useWindowDimensions();
   const isWide = width >= 768;
@@ -150,7 +158,7 @@ export function CartoonScreen({
       ) : null}
       <SafeAreaView
         style={[styles.flex, sceneSource ? undefined : styles.safe]}
-        edges={['left', 'right', 'bottom']}
+        edges={safeBottom ? ['left', 'right', 'bottom'] : ['left', 'right']}
       >
         {sceneSource ? (
           <View style={content}>{children}</View>

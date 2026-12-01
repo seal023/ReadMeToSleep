@@ -33,13 +33,19 @@ BAND_FACTOR = SCENE_H / VIEW_W          # ~0.4013
 # above and below, which is enough to keep ears and feet clear).
 SOURCES = {
     # x_shift moves the crop window right, so the subject sits further left.
+    # ratio = share of the visible band occupied by the raccoon; 0.74 leaves
+    # ~13% breathing room above and below instead of clipping ears/feet.
     "home":     dict(top=540,  bottom=1230, ratio=0.86, x_shift=400),
-    "create":   dict(top=300,  bottom=1180, ratio=0.90),
-    "library":  dict(top=200,  bottom=1100, ratio=0.90),
-    "stories":  dict(top=240,  bottom=1400, ratio=0.90),
-    "record":   dict(top=290,  bottom=1000, ratio=0.90),
-    "settings": dict(top=260,  bottom=960,  ratio=0.90),
+    "create":   dict(top=300,  bottom=1180, ratio=0.74),
+    # library used to sit at 0.90, which made its raccoon bigger than every other
+    # page and pushed the feet 12pt under the tab bar on a 874x402 phone.
+    "library":  dict(top=200,  bottom=1100, ratio=0.80),
+    "stories":  dict(top=240,  bottom=1400, ratio=0.74),
+    "record":   dict(top=290,  bottom=1000, ratio=0.74),
+    "settings": dict(top=260,  bottom=960,  ratio=0.74),
 }
+
+MAX_W = 1600  # cap phone asset width to keep the app bundle small
 
 
 def soften_edge(img, width=180, max_blur=30):
@@ -109,6 +115,10 @@ def build(key):
     crop_w = min(W, sw - sx)
     tile = src.crop((sx, crop_top, sx + crop_w, crop_top + H))
     asset = pad_right(tile, W - crop_w)
+
+    if asset.width > MAX_W:
+        nh = int(round(asset.height * MAX_W / asset.width))
+        asset = asset.resize((MAX_W, nh), Image.Resampling.LANCZOS)
 
     out = os.path.join(SCENES, "scene_%s_phone.png" % key)
     asset.save(out, optimize=True)

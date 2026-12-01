@@ -263,6 +263,7 @@ export default function RecordScreen() {
         backgroundSourcePhone={isWide ? SCENE_PHONE.record : undefined}
         backgroundResizeMode="cover"
         sceneBreath={isWide}
+        safeBottom={false}
       >
         <View style={[styles.lockedWrap, isWide && styles.lockedWrapWide]}>
           {/* Semi-transparent card keeps the gate copy readable on top of the scene. */}
@@ -296,6 +297,7 @@ export default function RecordScreen() {
       backgroundResizeMode="cover"
       backgroundShiftY={isWide ? SCENE_SHIFT_Y : undefined}
       sceneBreath={isWide}
+      safeBottom={false}
     >
       <ScrollView contentContainerStyle={[styles.content, isWide && styles.contentWide]}>
         <Text style={styles.title}>{t('record.title')}</Text>

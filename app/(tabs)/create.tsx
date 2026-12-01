@@ -271,6 +271,7 @@ export default function CreateScreen() {
       backgroundResizeMode="cover"
       backgroundShiftY={isWide ? SCENE_SHIFT_Y : undefined}
       sceneBreath={isWide}
+      safeBottom={false}
     >
       <ScrollView style={styles.container} contentContainerStyle={[styles.content, !isWide && { paddingTop: topPad }, isWide && styles.contentWide]}>
       {!isWide && <View style={styles.raccoWrap}>
