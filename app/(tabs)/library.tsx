@@ -658,7 +658,9 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill, paddingHorizontal: 14,
     height: 44, marginLeft: 6, maxWidth: 640,
   },
-  searchBoxLandscape: { marginLeft: 0, marginTop: 8, flex: 0, width: 640 },
+  // Fill the card column instead of a fixed 640pt width: on a phone in landscape
+  // the column is 52% of ~750pt, so a hard width overflowed to the screen edge.
+  searchBoxLandscape: { marginLeft: 0, marginTop: 8, flex: 0, width: '100%' },
   searchIcon: { marginRight: 8 },
   searchInput: { flex: 1, fontSize: 15, color: COLORS.text, height: '100%', fontFamily: FONT.body },
   clearBtn: { fontSize: 16, color: COLORS.textLight, marginLeft: 4 },
