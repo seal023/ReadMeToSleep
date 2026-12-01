@@ -40,7 +40,8 @@ SOURCES = {
     # library used to sit at 0.90, which made its raccoon bigger than every other
     # page and pushed the feet 12pt under the tab bar on a 874x402 phone.
     "library":  dict(top=200,  bottom=1100, ratio=0.80),
-    "stories":  dict(top=240,  bottom=1400, ratio=0.74),
+    # stories3.png has a tighter, higher subject: head ~17%, feet ~88%.
+    "stories":  dict(top=210, bottom=1100, ratio=0.74, fill_x=1050, flat_fill=True),
     "record":   dict(top=290,  bottom=1000, ratio=0.74),
     "settings": dict(top=260,  bottom=960,  ratio=0.74),
 }
@@ -66,13 +67,29 @@ def soften_edge(img, width=180, max_blur=30):
     return Image.fromarray(np.clip(cols, 0, 255).astype(np.uint8))
 
 
-def pad_right(img, extra, levels=(30, 44, 60, 78, 96)):
-    """Extend the frame to the right with a heavily defocused mirror of its edge."""
+def pad_right(img, extra, source_x=None, flat=False, levels=(30, 44, 60, 78, 96)):
+    """Extend the frame to the right with a heavily defocused clean strip.
+
+    By default the right edge is mirrored. Scenes with a distinctive object at
+    the edge (e.g. the beach umbrella) can pass source_x to sample an empty
+    vertical strip instead. With flat=True, each row's median colour from that
+    strip is repeated, which removes recognisable shapes entirely while keeping
+    the sky/sea/sand bands aligned.
+    """
     if extra <= 0:
         return img
     img = soften_edge(img)
     w, h = img.size
-    base = img.crop((max(0, w - extra), 0, w, h))
+    if source_x is None:
+        base = img.crop((max(0, w - extra), 0, w, h))
+    else:
+        strip_w = min(extra, max(1, w - source_x))
+        if flat:
+            strip = np.array(img.crop((source_x, 0, source_x + strip_w, h)))
+            row_colour = np.median(strip, axis=1).astype(np.uint8)
+            base = Image.fromarray(np.repeat(row_colour[:, None, :], strip_w, axis=1))
+        else:
+            base = img.crop((source_x, 0, source_x + strip_w, h))
     if base.width < extra:
         tiled = Image.new("RGB", (extra, h))
         x = 0
@@ -90,6 +107,14 @@ def pad_right(img, extra, levels=(30, 44, 60, 78, 96)):
         f = pos[x] - i
         fill[:, x, :] = stack[i][:, x, :] * (1 - f) + stack[i + 1][:, x, :] * f
     fill *= (1.0 - 0.05 * np.linspace(0, 1, extra) ** 2)[None, :, None]
+    if flat:
+        # Ease from the softened real edge into the uniform bands so the join
+        # does not show up as a vertical colour step.
+        edge = np.array(img)[:, w - 1, :].astype(np.float32)
+        blend_w = min(extra, 420)
+        if blend_w > 1:
+            t = (np.linspace(0, 1, blend_w) ** 0.65)[None, :, None]
+            fill[:, :blend_w, :] = edge[:, None, :] * (1 - t) + fill[:, :blend_w, :] * t
     fill += np.random.default_rng(5).normal(0, 1.0, (h, extra, 1))
     fill = Image.fromarray(np.clip(fill, 0, 255).astype(np.uint8))
     out = Image.new("RGB", (w + extra, h))
@@ -114,7 +139,10 @@ def build(key):
     sx = cfg.get("x_shift", 0)
     crop_w = min(W, sw - sx)
     tile = src.crop((sx, crop_top, sx + crop_w, crop_top + H))
-    asset = pad_right(tile, W - crop_w)
+    fill_x = cfg.get("fill_x")
+    asset = pad_right(tile, W - crop_w,
+                      source_x=(fill_x - sx) if fill_x is not None else None,
+                      flat=bool(cfg.get("flat_fill")))
 
     if asset.width > MAX_W:
         nh = int(round(asset.height * MAX_W / asset.width))
