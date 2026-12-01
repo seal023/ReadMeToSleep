@@ -450,6 +450,7 @@ export default function HomeTab() {
       backgroundSourcePhone={isWide ? SCENE_PHONE.home : undefined}
         backgroundResizeMode="cover"
         backgroundShiftY={isWide ? SCENE_SHIFT_Y : undefined}
+        sceneBreath={isWide}
       >
       <ScrollView
         style={styles.container}

@@ -12,15 +12,16 @@
  * 换成 <CartoonScreen ...>，并删掉原 container 的 backgroundColor。
  */
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   View,
   StyleSheet,
-  ImageBackground,
+  Image,
+  Animated,
+  Easing,
   useWindowDimensions,
   StyleProp,
   ViewStyle,
-  ImageStyle,
   ImageResizeMode,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -57,6 +58,12 @@ interface CartoonScreenProps {
   backgroundResizeMode?: ImageResizeMode;
   /** Fraction of screen height to shift the scene image upward (baked-in raccoon sits low in the frame) */
   backgroundShiftY?: number;
+  /**
+   * Slowly breathe the baked-in scene (gentle scale + drift) so the static raccoon
+   * feels alive without stacking a second animated raccoon on top. No seams, no
+   * color-key artifacts. Opt-in per page.
+   */
+  sceneBreath?: boolean;
 }
 
 export function CartoonScreen({
@@ -71,6 +78,7 @@ export function CartoonScreen({
   backgroundSourcePhone,
   backgroundResizeMode = 'cover',
   backgroundShiftY,
+  sceneBreath = false,
 }: CartoonScreenProps) {
   const { width, height } = useWindowDimensions();
   const isWide = width >= 768;
@@ -82,9 +90,39 @@ export function CartoonScreen({
   // down without exposing the container. iPad landscape fills the frame almost
   // exactly, so any shift would open a visible seam above the tab bar.
   const canShiftScene = compactLandscape && !backgroundSourcePhone;
-  const sceneImageStyle: ImageStyle | undefined = backgroundShiftY && canShiftScene
-    ? ({ transform: [{ translateY: -height * backgroundShiftY }] } as ImageStyle)
-    : undefined;
+
+  // Scene breathing: animate the background image transform only. Scale stays
+  // >= 1 so cover never exposes a seam; the tiny drift reads as a gentle
+  // "alive" motion for the baked-in raccoon.
+  const breath = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!sceneBreath || !sceneSource) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(breath, { toValue: 1, duration: 4200, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(breath, { toValue: 0, duration: 4200, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [sceneBreath, sceneSource, breath]);
+
+  const animatedSceneStyle = sceneBreath && sceneSource ? {
+    transform: [
+      { scale: breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.035] }) },
+      { translateY: breath.interpolate({ inputRange: [0, 1], outputRange: [0, -height * 0.008] }) },
+    ],
+  } : undefined;
+
+  // Final transform stack applied to the absolutely-positioned scene image.
+  const sceneTransform: any[] = [
+    ...(backgroundShiftY && canShiftScene && !sceneBreath
+      ? [{ translateY: -height * backgroundShiftY }]
+      : []),
+    ...(sceneBreath && sceneSource && animatedSceneStyle
+      ? animatedSceneStyle.transform
+      : []),
+  ];
 
   const content: ViewStyle | ViewStyle[] = [
     styles.flex,
@@ -96,14 +134,14 @@ export function CartoonScreen({
   return (
     <SafeAreaView style={[styles.flex, styles.safe]} edges={['left', 'right', 'bottom']}>
       {sceneSource ? (
-        <ImageBackground
-          source={sceneSource}
-          resizeMode={backgroundResizeMode}
-          imageStyle={sceneImageStyle}
-          style={styles.flex}
-        >
+        <View style={styles.flex}>
+          <Animated.Image
+            source={sceneSource}
+            resizeMode={backgroundResizeMode}
+            style={[styles.sceneFill, { transform: sceneTransform }]}
+          />
           <View style={content}>{children}</View>
-        </ImageBackground>
+        </View>
       ) : (
         <GradientBackground
           colors={GRADIENTS[gradient]}
@@ -120,6 +158,8 @@ export function CartoonScreen({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  // Scene image fills the container; content sits above it in a sibling View.
+  sceneFill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   safe: { backgroundColor: COLORS.cream },
   // iPad 横屏：内容限宽居中，避免超宽屏拉伸
   wideContent: {

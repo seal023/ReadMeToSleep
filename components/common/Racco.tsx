@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Animated, TouchableOpacity, Image, Easing } from 'react-native';
 import { getRaccoAnimFrames, RACCO_ANIM_FPS, type RaccoAnim } from '../../services/raccoAnim';
+import { FONT } from '../../constants/theme';
 
 export type RaccoEnter = 'none' | 'left' | 'bottom' | 'right';
 export type RaccoGesture = 'none' | 'wave' | 'nod' | 'clap' | 'point';
@@ -31,6 +32,9 @@ interface RaccoProps {
    *  Use when the raccoon sits in a fixed-height container (e.g. create page genWrap 120px)
    *  so the bubble cannot push the title down. Defaults to false, no change for old callers. */
   bubbleOverlay?: boolean;
+  /** Comic-book speech balloon: thick outline, double-layer tail and a gentle
+   *  pop while speaking. Opt-in so other raccoon callers keep their original bubble. */
+  bubbleComic?: boolean;
 }
 
 // 默认静态图改用无圆盘的序列帧首帧（wave_01），彻底去掉木质圆盘底座。
@@ -62,6 +66,7 @@ const Racco: React.FC<RaccoProps> = ({
   animPlaying = true,
   flipImage = false,
   bubbleOverlay = false,
+  bubbleComic = false,
 }) => {
   // 序列帧：显式 anim 用它；anim='none' 时按 state 挑一个默认动作，
   // 让所有没接语音的页面也能看到会动的小浣熊（且默认图无圆盘）。
@@ -194,6 +199,23 @@ const Racco: React.FC<RaccoProps> = ({
     }
   }, [showSpeechBubble, speechText]);
 
+  // Comic balloon gently pops while the raccoon is "speaking" (native driver only).
+  const comicPop = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!bubbleComic || !showSpeechBubble || !speechText) {
+      comicPop.setValue(1);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(comicPop, { toValue: 1.06, duration: 260, useNativeDriver: true }),
+        Animated.timing(comicPop, { toValue: 1, duration: 260, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [bubbleComic, showSpeechBubble, speechText, comicPop]);
+
   // 手势映射：挥手=旋转，点头=旋转(X 用 scaleY 近似)，拍手=横向摆动
   const gestureTransform: any[] =
     gesture === 'wave'
@@ -292,17 +314,26 @@ const Racco: React.FC<RaccoProps> = ({
           <Animated.View
             style={[
               styles.bubble,
+              bubbleComic && styles.bubbleComic,
               bubbleColor && { backgroundColor: bubbleColor },
               {
                 opacity: bubbleV,
-                transform: [{
-                  translateY: bubbleV.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }),
-                }],
+                transform: [
+                  { translateY: bubbleV.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) },
+                  { scale: bubbleComic ? comicPop : 1 },
+                ],
               },
             ]}
           >
-            <Text style={[styles.bubbleText, bubbleColor && { color: '#fff' }]}>{speechText}</Text>
-            <View style={[styles.arrow, bubbleColor && { borderTopColor: bubbleColor }]} />
+            <Text style={[styles.bubbleText, bubbleComic && styles.bubbleTextComic, bubbleColor && { color: '#fff' }]}>
+              {speechText}
+            </Text>
+            {bubbleComic && <View style={styles.arrowComicOuter} />}
+            <View style={[
+              styles.arrow,
+              bubbleComic && styles.arrowComicInner,
+              bubbleColor && { borderTopColor: bubbleColor },
+            ]} />
           </Animated.View>
         </View>
       ) : null}
@@ -337,6 +368,47 @@ const styles = StyleSheet.create({
     borderRightColor: 'transparent',
     borderTopColor: '#fff',
     marginTop: 2,
+  },
+  // Comic-book balloon: bold café outline + puffy corners, like a speech bubble in a storybook.
+  bubbleComic: {
+    backgroundColor: '#FFFDF8',
+    borderWidth: 2.5,
+    borderColor: '#A9815E',
+    borderRadius: 24,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    shadowColor: '#8A6A55',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.22,
+    shadowRadius: 5,
+    elevation: 4,
+  },
+  bubbleTextComic: {
+    color: '#5A4636',
+    fontWeight: '700',
+    fontSize: 15,
+    fontFamily: FONT.rounded,
+  },
+  // Double-layer tail: dark outline triangle underneath, white triangle on top.
+  arrowComicOuter: {
+    position: 'absolute',
+    bottom: -11,
+    left: '50%',
+    marginLeft: -9,
+    width: 0,
+    height: 0,
+    borderLeftWidth: 9,
+    borderRightWidth: 9,
+    borderTopWidth: 10,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+    borderTopColor: '#A9815E',
+  },
+  arrowComicInner: {
+    borderLeftWidth: 6,
+    borderRightWidth: 6,
+    borderTopWidth: 7,
+    marginTop: -6,
   },
 });
 

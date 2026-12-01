@@ -392,6 +392,7 @@ export default function LibraryScreen() {
       backgroundSourcePhone={isWide ? SCENE_PHONE.library : undefined}
       backgroundResizeMode="cover"
       backgroundShiftY={isWide ? SCENE_SHIFT_Y : undefined}
+      sceneBreath={isWide}
     >
       <View style={[styles.container, isWide && styles.containerWide]}>
       {/* 顶栏：横屏时搜索框在左、小浣熊移到右上角并放大；竖屏保持浣熊在左 */}

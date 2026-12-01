@@ -128,6 +128,7 @@ export default function SettingsScreen() {
       backgroundSourcePhone={isWide ? SCENE_PHONE.settings : undefined}
       backgroundResizeMode="cover"
       backgroundShiftY={isWide ? SCENE_SHIFT_Y : undefined}
+      sceneBreath={isWide}
     >
       <ScrollView style={styles.container} contentContainerStyle={[styles.content, isWide && styles.contentWide]}>
       {!isWide && <View style={styles.raccoWrap}>

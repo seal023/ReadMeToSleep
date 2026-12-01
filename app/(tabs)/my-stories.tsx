@@ -194,6 +194,7 @@ export default function MyStoriesScreen() {
       backgroundSourcePhone={isWide ? SCENE_PHONE.stories : undefined}
       backgroundResizeMode="cover"
       backgroundShiftY={isWide ? SCENE_SHIFT_Y : undefined}
+      sceneBreath={isWide}
     >
       <View style={[styles.container, { paddingTop: topPad }, isWide && styles.containerWide]}>
       {/* Tab grid: three big clay tiles so kids can see and tap each section clearly. */}
