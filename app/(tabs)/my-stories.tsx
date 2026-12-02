@@ -179,6 +179,32 @@ export default function MyStoriesScreen() {
     </View>
   );
 
+  // Created tab: turn the cold empty state into an expectation — a sample card that
+  // taps straight into Create, so new users see what a finished story will look like.
+  const CreatedEmptyState = () => (
+    <View style={[styles.empty, styles.emptyCreated]}>
+      <Text style={styles.emptyEmoji}>📝</Text>
+      <Text style={styles.emptyText}>{t('myStories.empty.created')}</Text>
+      <TouchableOpacity
+        style={styles.sampleCard}
+        activeOpacity={0.8}
+        onPress={() => router.push('/(tabs)/create')}
+      >
+        <View style={styles.sampleIcon}>
+          <ClayIcon name="starBig" size={38} />
+        </View>
+        <View style={styles.cardMain}>
+          <Text style={styles.cardTitle}>{t('myStories.empty.sampleTitle')}</Text>
+          <Text style={styles.cardMeta}>{t('myStories.empty.sampleMeta')}</Text>
+        </View>
+        <View style={styles.samplePlay}>
+          <Text style={styles.samplePlayText}>▶</Text>
+        </View>
+      </TouchableOpacity>
+      <Text style={styles.emptyHint}>{t('myStories.empty.createdHint')}</Text>
+    </View>
+  );
+
   /** 卡片操作说明：点一下进去听、长按删除（删除不再做成按钮，避免误触） */
   const ListHint = () => <Text style={styles.listHint}>{t('myStories.listHint')}</Text>;
 
@@ -238,9 +264,7 @@ export default function MyStoriesScreen() {
           renderItem={renderCreatedItem}
           ListHeaderComponent={filtered.length > 0 ? <ListHint /> : null}
           contentContainerStyle={filtered.length === 0 ? { flex: 1 } : undefined}
-          ListEmptyComponent={
-            <EmptyState emoji="📝" text={t('myStories.empty.created')} />
-          }
+          ListEmptyComponent={<CreatedEmptyState />}
         />
       )}
 
@@ -425,6 +449,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingTop: 80,
   },
+  // Created tab shows a sample card, so lift the group up and center it.
+  emptyCreated: {
+    paddingTop: 20,
+    paddingHorizontal: 16,
+  },
   emptyEmoji: {
     fontSize: 56,
     marginBottom: 12,
@@ -432,6 +461,39 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 14,
     color: '#BBB',
+    textAlign: 'center',
+  },
+  // Faded sample card: looks like a real story card but taps into Create.
+  sampleCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+    maxWidth: 400,
+    backgroundColor: '#FFFDF7',
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: '#EADCCB',
+    borderRadius: 18,
+    padding: 14,
+    marginTop: 24,
+    opacity: 0.9,
+  },
+  sampleIcon: { marginRight: 12 },
+  samplePlay: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#F6E3DF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 8,
+  },
+  samplePlayText: { fontSize: 16, color: '#F2827F' },
+  emptyHint: {
+    fontSize: 13,
+    color: '#C4A98E',
+    textAlign: 'center',
+    marginTop: 16,
   },
   recordBtn: {
     marginHorizontal: 16,

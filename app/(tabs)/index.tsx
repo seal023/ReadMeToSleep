@@ -550,7 +550,7 @@ export default function HomeTab() {
             </View>
             <View style={styles.recInfo}>
               <Text style={styles.recKicker}>✨ {t('home.recTitle')}</Text>
-              <Text style={styles.recTitle} numberOfLines={1}>
+              <Text style={[styles.recTitle, language === 'en' && styles.latinText]} numberOfLines={1}>
                 {rec.title}
               </Text>
               <Text style={styles.recMeta} numberOfLines={1}>
@@ -846,6 +846,8 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     marginBottom: 5,
   },
+  // ZCOOL KuaiLe draws uppercase B/D/O as boxes; English titles must use the system font.
+  latinText: { fontFamily: FONT.body },
   recMeta: {
     fontSize: 12,
     color: COLORS.textSub,

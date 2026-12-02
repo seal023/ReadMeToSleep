@@ -2523,7 +2523,9 @@ export default function StoryPlayScreen() {
           >
             <Text style={styles.backBtnText}>←</Text>
           </TouchableOpacity>
-          <Text style={[styles.title, isLandscape && styles.titleL]}>{storyTitle || t('story.defaultTitle')}</Text>
+          <Text style={[styles.title, isLandscape && styles.titleL, displayLang === 'en' && styles.latinText]}>
+            {storyTitle || t('story.defaultTitle')}
+          </Text>
           <View style={styles.headerSpacer} />
         </View>
 
@@ -3168,6 +3170,8 @@ const styles = StyleSheet.create({
   headerSpacer: { width: 40 },
 
   title: { fontSize: 22, fontFamily: FONT.rounded, textAlign: 'center', color: '#3D3229', flex: 1 },
+  // ZCOOL KuaiLe draws uppercase B/D/O as boxes; English titles must use the system font.
+  latinText: { fontFamily: FONT.body },
   storyScroll: { flex: 1, borderRadius: 22, backgroundColor: '#FFFDF7', padding: 20 },
   /**
    * iPad 横屏下整行能到 1300pt 宽，一行字太长很难读。

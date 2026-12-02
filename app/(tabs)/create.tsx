@@ -384,7 +384,9 @@ export default function CreateScreen() {
       {/* 会员也有每日 3 次上限，剩余次数对所有身份都显示 */}
       {snapshot && (
         <Text style={styles.quota}>
-          {t('create.quota').replace('{n}', String(snapshot.storiesRemaining))}
+          {snapshot.storiesRemaining === 1
+            ? t('create.quota.one')
+            : t('create.quota').replace('{n}', String(snapshot.storiesRemaining))}
         </Text>
       )}
 

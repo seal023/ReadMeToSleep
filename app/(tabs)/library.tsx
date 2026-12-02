@@ -300,7 +300,7 @@ export default function LibraryScreen() {
           <ClayIcon name={TAG_ICON[item.tags[0]] ?? 'book'} size={38} />
         </View>
         <View style={styles.cardCenter}>
-          <Text style={styles.cardTitle} numberOfLines={1}>
+          <Text style={[styles.cardTitle, effLang === 'en' && styles.latinText]} numberOfLines={1}>
             {effLang === 'zh' ? item.title.zh : item.title.en}
           </Text>
           <View style={styles.tagRow}>
@@ -330,7 +330,7 @@ export default function LibraryScreen() {
         <ClayIcon name="starBig" size={38} />
       </View>
       <View style={styles.cardCenter}>
-        <Text style={styles.cardTitle} numberOfLines={1}>{item.title}</Text>
+        <Text style={[styles.cardTitle, language === 'en' && styles.latinText]} numberOfLines={1}>{item.title}</Text>
         <View style={styles.tagRow}>
           <Text style={styles.tag}>{t('library.tab.ai')}</Text>
           {item.duration ? <Text style={styles.duration}>{fmtDuration(item.duration)}</Text> : null}
@@ -718,6 +718,8 @@ const styles = StyleSheet.create({
   cardLeft: { marginRight: 12 },
   cardCenter: { flex: 1 },
   cardTitle: { fontSize: 17, fontFamily: FONT.rounded, color: COLORS.text },
+  // ZCOOL KuaiLe draws uppercase B/D/O as boxes; English titles must use the system font.
+  latinText: { fontFamily: FONT.body },
   tagRow: { flexDirection: 'row', marginTop: 4, flexWrap: 'wrap' },
   tag: {
     fontSize: 11, color: COLORS.orangeDeep, backgroundColor: COLORS.orangeLight,
