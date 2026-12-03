@@ -146,11 +146,16 @@ const Racco: React.FC<RaccoProps> = ({
     starV.setValue(0.3);
   }, [state, starV]);
 
-  // 进场动画（只在挂载时跑一次）
+  // 进场动画（enterFrom / enterDelay 变化时跑一次）
+  // `size` 只影响起始偏移量，不放进依赖：窗口尺寸重测会让浣熊"再滑入一次"，
+  // 冷启动开场看起来就像走了两遍。
+  const sizeRef = useRef(size);
+  sizeRef.current = size;
   useEffect(() => {
     if (enterFrom === 'none') return;
-    enterX.setValue(enterFrom === 'left' ? -size * 1.4 : enterFrom === 'right' ? size * 1.4 : 0);
-    enterY.setValue(enterFrom === 'bottom' ? size * 1.2 : 0);
+    const s = sizeRef.current;
+    enterX.setValue(enterFrom === 'left' ? -s * 1.4 : enterFrom === 'right' ? s * 1.4 : 0);
+    enterY.setValue(enterFrom === 'bottom' ? s * 1.2 : 0);
     enterOpacity.setValue(0);
     const t = Animated.delay(enterDelay);
     Animated.parallel([
@@ -168,7 +173,7 @@ const Racco: React.FC<RaccoProps> = ({
       }),
     ]).start();
     return () => t.stop();
-  }, [enterFrom, enterDelay, size]);
+  }, [enterFrom, enterDelay]);
 
   // 手势动画：state 或 gesture 变化时跑一轮
   useEffect(() => {

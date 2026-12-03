@@ -43,6 +43,19 @@ export default function AppIntroOverlay({ visible, onDone }: Props) {
   const isWide = width >= 768;
   const raccoSize = isWide ? Math.min(height * 0.52, 300) : Math.min(width * 0.46, 230);
 
+  /**
+   * Callbacks and copy live in refs so the timeline below can depend on `visible`
+   * alone. `useLanguage().t` is a fresh function on every provider render (hydration
+   * flips once right after launch), and depending on it used to restart the intro
+   * mid-walk - the raccoon appeared to walk in twice.
+   */
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
+  const languageRef = useRef(language);
+  languageRef.current = language;
+  const tRef = useRef(t);
+  tRef.current = t;
+
   useEffect(() => {
     if (!visible) return;
     let alive = true;
@@ -53,15 +66,15 @@ export default function AppIntroOverlay({ visible, onDone }: Props) {
     const speakTimer = setTimeout(() => {
       if (!alive) return;
       setPhase('wave');
-      void speakSystemVoice(language, {
+      void speakSystemVoice(languageRef.current, {
         key: 'intro',
-        text: t('home.intro'),
+        text: tRef.current('home.intro'),
         force: true, // no story is playing at cold start, always speak
       });
     }, WALK_MS);
 
     const doneTimer = setTimeout(() => {
-      if (alive) onDone();
+      if (alive) onDoneRef.current();
     }, TOTAL_MS);
 
     timers.current.push(speakTimer, doneTimer);
@@ -70,7 +83,7 @@ export default function AppIntroOverlay({ visible, onDone }: Props) {
       timers.current.forEach(clearTimeout);
       timers.current = [];
     };
-  }, [visible, language, t, onDone]);
+  }, [visible]);
 
   return (
     <Modal
