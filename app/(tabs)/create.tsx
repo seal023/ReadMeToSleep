@@ -43,9 +43,9 @@ export default function CreateScreen() {
   const insets = useSafeAreaInsets();
   // v134/v136 feedback: the raccoon's ears AND the speech bubble were hidden behind
   // the status bar / Dynamic Island in portrait. CartoonScreen excludes the top safe
-  // area, so the page adds it itself. The bubble floats ~50pt above the raccoon, so
-  // we need extra room beyond the bare inset to keep the whole bubble clear.
-  const topPad = isWide ? 0 : insets.top + 40;
+  // area, so the page adds it itself. A three-line comic bubble sits ~97pt above
+  // the raccoon, so the inset needs extra room or its first line gets clipped.
+  const topPad = isWide ? 0 : insets.top + 88;
 
   const [theme, setTheme] = useState('');
   const [protagonist, setProtagonist] = useState('');
