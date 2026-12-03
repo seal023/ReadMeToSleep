@@ -9,7 +9,7 @@
  * 运行时按 key 查表；查不到时由 raccoSystemVoice 回退到提示音声线。
  */
 export const SYSTEM_VOICE: Record<string, { zh: number; en: number }> = {
-  // Intro line: raccoon walks in, waves, and says "Here I am, let's begin!"
+  // Intro line: raccoon walks in, waves, and asks "Hi! Story time?"
   intro: { zh: require('../assets/audio/racco/sys_intro_zh.mp3') as number, en: require('../assets/audio/racco/sys_intro_en.mp3') as number },
   bye_day: { zh: require('../assets/audio/racco/sys_bye_day_zh.mp3') as number, en: require('../assets/audio/racco/sys_bye_day_en.mp3') as number },
   bye_night: { zh: require('../assets/audio/racco/sys_bye_night_zh.mp3') as number, en: require('../assets/audio/racco/sys_bye_night_en.mp3') as number },
