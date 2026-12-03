@@ -459,7 +459,7 @@ export default function HomeTab() {
       >
       {/* Greeting sits with the card column in landscape; the left side is reserved for the static scene raccoon */}
       <View style={styles.greetingSection}>
-        <Text style={[styles.greetingText, isWide && styles.greetingTextWide]}>
+        <Text style={[styles.greetingText, isWide && styles.greetingTextWide, language === 'en' && styles.latinText]}>
           {greeting} ✨
         </Text>
       </View>
@@ -514,7 +514,7 @@ export default function HomeTab() {
         <View style={styles.cloneBannerTextWrap}>
           <View style={styles.cloneBannerTitleRow}>
             <ClayIcon name="starBig" size={34} />
-            <Text style={styles.cloneBannerTitle}>{t('home.aiCreate.title')}</Text>
+            <Text style={[styles.cloneBannerTitle, language === 'en' && styles.latinText]}>{t('home.aiCreate.title')}</Text>
           </View>
           <Text style={styles.cloneBannerDesc}>{t('home.aiCreate.desc')}</Text>
         </View>
@@ -580,7 +580,7 @@ export default function HomeTab() {
         <View style={styles.cloneBannerTextWrap}>
           <View style={styles.cloneBannerTitleRow}>
             <ClayIcon name="tent" size={34} />
-            <Text style={styles.cloneBannerTitle}>{t('home.quickTravel')}</Text>
+            <Text style={[styles.cloneBannerTitle, language === 'en' && styles.latinText]}>{t('home.quickTravel')}</Text>
           </View>
           <Text style={styles.cloneBannerDesc}>{t('home.travelCard.desc')}</Text>
         </View>
@@ -592,7 +592,7 @@ export default function HomeTab() {
       </ClayFrame>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>{t('home.recentStories')}</Text>
+        <Text style={[styles.sectionTitle, language === 'en' && styles.latinText]}>{t('home.recentStories')}</Text>
         {recent.length === 0 ? (
           <ClayFrame tone="cream" nails={false} innerStyle={styles.emptyInner}>
             <Text style={styles.emptyText}>{t('home.noStories')}</Text>
@@ -603,7 +603,7 @@ export default function HomeTab() {
               <ClayFrame tone={r.kind === 'ai' ? 'lemon' : 'sky'} nails={false} innerStyle={styles.recentInner}>
                 <ClayIcon name={r.kind === 'ai' ? 'starBig' : 'globe'} size={30} />
                 <View style={styles.recentItemInfo}>
-                  <Text style={styles.recentItemTitle} numberOfLines={1}>{r.title}</Text>
+                  <Text style={[styles.recentItemTitle, language === 'en' && styles.latinText]} numberOfLines={1}>{r.title}</Text>
                   <Text style={styles.recentItemSub}>{r.sub}</Text>
                 </View>
               </ClayFrame>
@@ -628,7 +628,7 @@ export default function HomeTab() {
           <ScrollView contentContainerStyle={styles.onboardScroll} keyboardShouldPersistTaps="handled">
             <View style={styles.onboardCard}>
               <Text style={styles.onboardEmoji}>🐻</Text>
-              <Text style={styles.onboardTitle}>{t('onboard.title')}</Text>
+              <Text style={[styles.onboardTitle, language === 'en' && styles.latinText]}>{t('onboard.title')}</Text>
               <TextInput
                 style={styles.onboardInput}
                 value={onboardText}
@@ -639,7 +639,7 @@ export default function HomeTab() {
                 maxLength={20}
               />
               <TouchableOpacity style={styles.onboardBtn} onPress={finishOnboard}>
-                <Text style={styles.onboardBtnText}>{t('onboard.start')}</Text>
+                <Text style={[styles.onboardBtnText, language === 'en' && styles.latinText]}>{t('onboard.start')}</Text>
               </TouchableOpacity>
             </View>
           </ScrollView>
