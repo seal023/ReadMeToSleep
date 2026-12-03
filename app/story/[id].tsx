@@ -2700,7 +2700,7 @@ export default function StoryPlayScreen() {
           <Text style={styles.voiceBarIcon}>
             {bundledLocked ? '🎧' : selectedVoice === 'system' ? '📱' : voiceIsCloned ? '🎙' : '🔊'}
           </Text>
-          <Text style={styles.voiceBarText} numberOfLines={1}>
+          <Text style={[styles.voiceBarText, uiLang === 'en' && styles.latinText]} numberOfLines={1}>
             {bundledLocked
               ? uiLang === 'en'
                 ? "Big sister's voice (offline)"
@@ -2717,7 +2717,7 @@ export default function StoryPlayScreen() {
               ? `Story voice: ${voiceDisplayName(selectedVoice, 'en')}`
               : `朗读声音：${voiceDisplayName(selectedVoice, 'zh')}`}
           </Text>
-          <Text style={styles.voiceBarAction}>
+          <Text style={[styles.voiceBarAction, uiLang === 'en' && styles.latinText]}>
             {voiceLocked ? '🔒' : (uiLang === 'en' ? 'Change' : '换声音')} ▾
           </Text>
         </TouchableOpacity>)}

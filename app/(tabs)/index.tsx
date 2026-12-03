@@ -488,7 +488,7 @@ export default function HomeTab() {
         <View style={styles.cloneBannerTextWrap}>
           <View style={styles.cloneBannerTitleRow}>
             <ClayIcon name="mic" size={34} />
-            <Text style={styles.cloneBannerTitle}>
+            <Text style={[styles.cloneBannerTitle, language === 'en' && styles.latinText]}>
               {hasCloned ? t('home.cloneBanner.doneTitle') : t('home.cloneBanner.title')}
             </Text>
           </View>
