@@ -9,6 +9,7 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet, ViewStyle } from 'react-native';
 import { COLORS, FONT, FONT_SIZE, RADIUS, SHADOW, SPACING, pickCover } from '../../constants/theme';
+import { useHeadingFont } from '../../hooks/useHeadingFont';
 import { GradientView } from './Gradient';
 import { ClayIcon } from './ClayIcon';
 import { ElasticPressable } from './CartoonButton';
@@ -42,6 +43,7 @@ export function StoryCard({
   layout = 'row',
   style,
 }: StoryCardProps) {
+  const headingFont = useHeadingFont();
   const cover = pickCover(seed);
   const dur = fmtDuration(duration);
 
@@ -75,7 +77,7 @@ export function StoryCard({
       <ElasticPressable onPress={onPress} style={[styles.gridCard, style]} pressScale={0.95}>
         {coverNode}
         <View style={styles.gridBody}>
-          <Text style={styles.gridTitle} numberOfLines={2}>
+          <Text style={[styles.gridTitle, { fontFamily: headingFont }]} numberOfLines={2}>
             {title}
           </Text>
           {metaNode}
@@ -88,7 +90,7 @@ export function StoryCard({
     <ElasticPressable onPress={onPress} style={[styles.rowCard, style]} pressScale={0.96}>
       {coverNode}
       <View style={styles.rowBody}>
-        <Text style={styles.rowTitle} numberOfLines={1}>
+        <Text style={[styles.rowTitle, { fontFamily: headingFont }]} numberOfLines={1}>
           {title}
         </Text>
         {metaNode}
@@ -123,7 +125,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZE.body,
     fontWeight: '700',
     color: COLORS.text,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
   },
 
   // ── 网格布局（首页推荐 / 横向滑动）──────────────────
@@ -144,7 +146,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZE.body,
     fontWeight: '700',
     color: COLORS.text,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
     marginBottom: 6,
   },
 

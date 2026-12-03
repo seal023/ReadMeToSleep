@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   raccoLabel: { fontSize: 14, color: COLORS.textSub, marginTop: 4 },
   loadingWrap: { alignItems: 'center', paddingVertical: 60 },
   loadingText: { fontSize: 14, color: COLORS.textSub, marginTop: 12 },
-  sectionTitle: { fontSize: 17, color: COLORS.purple, marginVertical: 12, fontFamily: FONT.rounded },
+  sectionTitle: { fontSize: 17, color: COLORS.purple, marginVertical: 12, fontFamily: FONT.body },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 12 },
   card: { width: '48%', backgroundColor: COLORS.card, borderRadius: 24, padding: 16, marginBottom: 12, alignItems: 'center' },
   cardIcon: { fontSize: 28, marginBottom: 4 },

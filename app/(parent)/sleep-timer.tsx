@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   },
   backBtnText: { fontSize: 22, color: COLORS.text },
   headerSpacer: { width: 40 },
-  title: { fontSize: 20, color: COLORS.text, fontFamily: FONT.rounded },
+  title: { fontSize: 20, color: COLORS.text, fontFamily: FONT.body },
   desc: { fontSize: 14, color: COLORS.textSub, lineHeight: 22, marginBottom: 16 },
   card: {
     backgroundColor: COLORS.card, borderRadius: 24, padding: 16, marginBottom: 14,

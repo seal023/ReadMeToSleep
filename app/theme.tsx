@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: FONT_SIZE.title,
     color: COLORS.text,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
     textAlign: 'center',
     marginTop: 4,
   },

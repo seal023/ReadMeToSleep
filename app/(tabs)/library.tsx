@@ -18,6 +18,7 @@ import { SceneRaccoLayer } from '../../components/ui/SceneRaccoLayer';
 import { SCENE_BACKGROUNDS, SCENE_PHONE, SCENE_SHIFT_Y } from '../../constants/sceneBackgrounds';
 import ClayIcon, { type ClayIconName } from '../../components/ui/ClayIcon';
 import { useLanguage } from '../../hooks/useLanguage';
+import { useHeadingFont } from '../../hooks/useHeadingFont';
 import { useRaccoGuide } from '../../hooks/useRaccoGuide';
 import { FONT, COLORS, RADIUS } from '../../constants/theme';
 import {
@@ -141,6 +142,7 @@ const SORT_KEYS: { key: 'recommend' | 'durationAsc' | 'durationDesc' | 'name'; l
 export default function LibraryScreen() {
   const router = useRouter();
   const { t, language } = useLanguage();
+  const headingFont = useHeadingFont();
   /**
    * v95 反馈 #2：原来 3 行筛选 chip（长度 / 类型 / 语言+排序）在竖屏吃掉半个屏幕，
    * 列表只剩一条缝；横屏时 header+筛选把高度占满，FlatList 没有剩余高度 → 完全划不动。
@@ -300,7 +302,7 @@ export default function LibraryScreen() {
           <ClayIcon name={TAG_ICON[item.tags[0]] ?? 'book'} size={38} />
         </View>
         <View style={styles.cardCenter}>
-          <Text style={[styles.cardTitle, effLang === 'en' && styles.latinText]} numberOfLines={1}>
+          <Text style={[styles.cardTitle, { fontFamily: headingFont }]} numberOfLines={1}>
             {effLang === 'zh' ? item.title.zh : item.title.en}
           </Text>
           <View style={styles.tagRow}>
@@ -330,7 +332,7 @@ export default function LibraryScreen() {
         <ClayIcon name="starBig" size={38} />
       </View>
       <View style={styles.cardCenter}>
-        <Text style={[styles.cardTitle, language === 'en' && styles.latinText]} numberOfLines={1}>{item.title}</Text>
+        <Text style={[styles.cardTitle, { fontFamily: headingFont }]} numberOfLines={1}>{item.title}</Text>
         <View style={styles.tagRow}>
           <Text style={styles.tag}>{t('library.tab.ai')}</Text>
           {item.duration ? <Text style={styles.duration}>{fmtDuration(item.duration)}</Text> : null}
@@ -352,7 +354,7 @@ export default function LibraryScreen() {
         <ClayIcon name="plane" size={38} />
       </View>
       <View style={styles.cardCenter}>
-        <Text style={styles.cardTitle} numberOfLines={1}>{item.location}</Text>
+        <Text style={[styles.cardTitle, { fontFamily: headingFont }]} numberOfLines={1}>{item.location}</Text>
         <View style={styles.tagRow}>
           <Text style={styles.tag}>{t('library.tab.travel')}</Text>
           <Text style={styles.duration}>{fmtDate(item.date)}</Text>
@@ -450,7 +452,7 @@ export default function LibraryScreen() {
             style={activeTab === tab.key ? styles.tabBtnActive : styles.tabBtn}
             onPress={() => { setActiveTab(tab.key); setActiveTag(null); }}
           >
-            <Text style={activeTab === tab.key ? styles.tabLabelActive : styles.tabLabel}>
+            <Text style={[activeTab === tab.key ? styles.tabLabelActive : styles.tabLabel, { fontFamily: headingFont }]}>
               {t(tab.labelKey)}
             </Text>
           </TouchableOpacity>
@@ -474,7 +476,7 @@ export default function LibraryScreen() {
               style={!activeTag ? styles.tagChipActive : styles.tagChip}
               onPress={() => setActiveTag(null)}
             >
-              <Text style={!activeTag ? styles.tagChipTextActive : styles.tagChipText}>
+              <Text style={[!activeTag ? styles.tagChipTextActive : styles.tagChipText, { fontFamily: headingFont }]}>
                 {t('library.all')}
               </Text>
             </TouchableOpacity>
@@ -486,7 +488,7 @@ export default function LibraryScreen() {
               >
                 <View style={styles.chipInner}>
                   <ClayIcon name={tag.icon} size={20} />
-                  <Text style={activeTag === tag.zh ? styles.tagChipTextActive : styles.tagChipText}>
+                  <Text style={[activeTag === tag.zh ? styles.tagChipTextActive : styles.tagChipText, { fontFamily: headingFont }]}>
                     {t(tag.key)}
                   </Text>
                 </View>
@@ -525,7 +527,7 @@ export default function LibraryScreen() {
         ListEmptyComponent={
           <View style={styles.empty}>
             <ClayIcon name="book" size={64} />
-            <Text style={styles.emptyText}>{t('library.empty')}</Text>
+            <Text style={[styles.emptyText, { fontFamily: headingFont }]}>{t('library.empty')}</Text>
           </View>
         }
       />
@@ -554,7 +556,7 @@ export default function LibraryScreen() {
         <View style={styles.sheet}>
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={styles.sheetHeader}>
-            <Text style={styles.sheetTitle}>{t('library.filterTitle')}</Text>
+            <Text style={[styles.sheetTitle, { fontFamily: headingFont }]}>{t('library.filterTitle')}</Text>
             <TouchableOpacity
               onPress={() => {
                 setLengthFilter('all');
@@ -574,7 +576,7 @@ export default function LibraryScreen() {
                 style={lengthFilter === f.key ? styles.tagChipActive : styles.tagChip}
                 onPress={() => setLengthFilter(f.key)}
               >
-                <Text style={lengthFilter === f.key ? styles.tagChipTextActive : styles.tagChipText}>
+                <Text style={[lengthFilter === f.key ? styles.tagChipTextActive : styles.tagChipText, { fontFamily: headingFont }]}>
                   {t(f.labelKey)}
                 </Text>
               </TouchableOpacity>
@@ -589,7 +591,7 @@ export default function LibraryScreen() {
                 style={langFilter === f.key ? styles.tagChipActive : styles.tagChip}
                 onPress={() => setLangFilter(f.key)}
               >
-                <Text style={langFilter === f.key ? styles.tagChipTextActive : styles.tagChipText}>
+                <Text style={[langFilter === f.key ? styles.tagChipTextActive : styles.tagChipText, { fontFamily: headingFont }]}>
                   {t(f.labelKey)}
                 </Text>
               </TouchableOpacity>
@@ -604,7 +606,7 @@ export default function LibraryScreen() {
                 style={sortKey === s.key ? styles.tagChipActive : styles.tagChip}
                 onPress={() => setSortKey(s.key)}
               >
-                <Text style={sortKey === s.key ? styles.tagChipTextActive : styles.tagChipText}>
+                <Text style={[sortKey === s.key ? styles.tagChipTextActive : styles.tagChipText, { fontFamily: headingFont }]}>
                   {t(s.labelKey)}
                 </Text>
               </TouchableOpacity>
@@ -612,7 +614,7 @@ export default function LibraryScreen() {
           </View>
 
           <TouchableOpacity style={styles.sheetDone} onPress={() => setFilterOpen(false)}>
-            <Text style={styles.sheetDoneText}>{t('common.done')}</Text>
+            <Text style={[styles.sheetDoneText, { fontFamily: headingFont }]}>{t('common.done')}</Text>
           </TouchableOpacity>
           </ScrollView>
         </View>
@@ -673,8 +675,8 @@ const styles = StyleSheet.create({
     flex: 1, paddingVertical: 9, alignItems: 'center',
     marginHorizontal: 4, ...clayChipActive,
   },
-  tabLabel: { fontSize: 15, color: COLORS.textSub, fontFamily: FONT.rounded },
-  tabLabelActive: { fontSize: 15, color: COLORS.onPrimary, fontFamily: FONT.rounded },
+  tabLabel: { fontSize: 15, color: COLORS.textSub, fontFamily: FONT.body },
+  tabLabelActive: { fontSize: 15, color: COLORS.onPrimary, fontFamily: FONT.body },
   // 单行分类条：左侧横向滚动，右侧固定「筛选」按钮
   chipBar: {
     flexDirection: 'row', alignItems: 'center',
@@ -699,8 +701,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14, paddingVertical: 7,
     marginHorizontal: 4, marginVertical: 4, ...clayChipActive,
   },
-  tagChipText: { fontSize: 15, color: COLORS.text, fontFamily: FONT.rounded },
-  tagChipTextActive: { fontSize: 15, color: COLORS.onPrimary, fontFamily: FONT.rounded },
+  tagChipText: { fontSize: 15, color: COLORS.text, fontFamily: FONT.body },
+  tagChipTextActive: { fontSize: 15, color: COLORS.onPrimary, fontFamily: FONT.body },
   filterDivider: { width: 1, height: 22, backgroundColor: COLORS.divider, marginHorizontal: 8, marginVertical: 4 },
   // 关键修复：FlatList 必须占满剩余高度，否则横屏时内容被挤出屏幕且无法上滑
   listFlex: { flex: 1 },
@@ -717,7 +719,7 @@ const styles = StyleSheet.create({
   cardHalf: { flex: 1 },
   cardLeft: { marginRight: 12 },
   cardCenter: { flex: 1 },
-  cardTitle: { fontSize: 17, fontFamily: FONT.rounded, color: COLORS.text },
+  cardTitle: { fontSize: 17, fontFamily: FONT.body, color: COLORS.text },
   // ZCOOL KuaiLe draws uppercase B/D/O as boxes; English titles must use the system font.
   latinText: { fontFamily: FONT.body },
   tagRow: { flexDirection: 'row', marginTop: 4, flexWrap: 'wrap' },
@@ -741,7 +743,7 @@ const styles = StyleSheet.create({
   },
   emptyList: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   empty: { alignItems: 'center', marginTop: 60 },
-  emptyText: { fontSize: 17, color: COLORS.textLight, fontFamily: FONT.rounded, marginTop: 14 },
+  emptyText: { fontSize: 17, color: COLORS.textLight, fontFamily: FONT.body, marginTop: 14 },
 
   // 筛选弹层
   modalRoot: { flex: 1, justifyContent: 'flex-end' },
@@ -763,7 +765,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginBottom: 6,
   },
-  sheetTitle: { fontSize: 19, fontFamily: FONT.rounded, color: COLORS.text },
+  sheetTitle: { fontSize: 19, fontFamily: FONT.body, color: COLORS.text },
   sheetReset: { fontSize: 13, color: COLORS.orangeDeep, fontWeight: '600' },
   sheetLabel: { fontSize: 12, color: COLORS.textLight, fontWeight: '600', marginTop: 12, marginBottom: 2 },
   sheetRow: { flexDirection: 'row', flexWrap: 'wrap' },
@@ -772,5 +774,5 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.orangeDeep, alignItems: 'center', justifyContent: 'center',
     boxShadow: CLAY_SHADOW.active, elevation: 5,
   },
-  sheetDoneText: { fontSize: 17, color: COLORS.onPrimary, fontFamily: FONT.rounded },
+  sheetDoneText: { fontSize: 17, color: COLORS.onPrimary, fontFamily: FONT.body },
 });

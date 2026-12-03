@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   scrollRoot: { flex: 1 },
   scroll: { padding: 20, paddingBottom: 40 },
   raccoWrap: { alignItems: 'center', marginVertical: 16 },
-  title: { fontSize: 22, textAlign: 'center', marginBottom: 16, color: COLORS.text, fontFamily: FONT.rounded },
+  title: { fontSize: 22, textAlign: 'center', marginBottom: 16, color: COLORS.text, fontFamily: FONT.body },
   emptyState: { alignItems: 'center', paddingVertical: 60 },
   emptyIcon: { fontSize: 56, marginBottom: 12 },
   emptyText: { fontSize: 15, color: COLORS.textLight, textAlign: 'center' },

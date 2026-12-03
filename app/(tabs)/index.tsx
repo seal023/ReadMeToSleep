@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
 import { useLanguage } from '../../hooks/useLanguage';
+import { useHeadingFont } from '../../hooks/useHeadingFont';
 import { FONT } from '../../constants/theme';
 import { COLORS } from '../../constants/Colors';
 import { useRaccoGuide } from '../../hooks/useRaccoGuide';
@@ -91,6 +92,7 @@ function getGreetingKey(): string {
 
 export default function HomeTab() {
   const { t, language } = useLanguage();
+  const headingFont = useHeadingFont();
   const { refresh: refreshEntitlement, showPaywall } = useEntitlement();
 
   /**
@@ -459,7 +461,7 @@ export default function HomeTab() {
       >
       {/* Greeting sits with the card column in landscape; the left side is reserved for the static scene raccoon */}
       <View style={styles.greetingSection}>
-        <Text style={[styles.greetingText, isWide && styles.greetingTextWide, language === 'en' && styles.latinText]}>
+        <Text style={[styles.greetingText, isWide && styles.greetingTextWide, { fontFamily: headingFont }]}>
           {greeting} ✨
         </Text>
       </View>
@@ -488,7 +490,7 @@ export default function HomeTab() {
         <View style={styles.cloneBannerTextWrap}>
           <View style={styles.cloneBannerTitleRow}>
             <ClayIcon name="mic" size={34} />
-            <Text style={[styles.cloneBannerTitle, language === 'en' && styles.latinText]}>
+            <Text style={[styles.cloneBannerTitle, { fontFamily: headingFont }]}>
               {hasCloned ? t('home.cloneBanner.doneTitle') : t('home.cloneBanner.title')}
             </Text>
           </View>
@@ -514,7 +516,7 @@ export default function HomeTab() {
         <View style={styles.cloneBannerTextWrap}>
           <View style={styles.cloneBannerTitleRow}>
             <ClayIcon name="starBig" size={34} />
-            <Text style={[styles.cloneBannerTitle, language === 'en' && styles.latinText]}>{t('home.aiCreate.title')}</Text>
+            <Text style={[styles.cloneBannerTitle, { fontFamily: headingFont }]}>{t('home.aiCreate.title')}</Text>
           </View>
           <Text style={styles.cloneBannerDesc}>{t('home.aiCreate.desc')}</Text>
         </View>
@@ -550,7 +552,7 @@ export default function HomeTab() {
             </View>
             <View style={styles.recInfo}>
               <Text style={styles.recKicker}>✨ {t('home.recTitle')}</Text>
-              <Text style={[styles.recTitle, language === 'en' && styles.latinText]} numberOfLines={1}>
+              <Text style={[styles.recTitle, { fontFamily: headingFont }]} numberOfLines={1}>
                 {rec.title}
               </Text>
               <Text style={styles.recMeta} numberOfLines={1}>
@@ -580,7 +582,7 @@ export default function HomeTab() {
         <View style={styles.cloneBannerTextWrap}>
           <View style={styles.cloneBannerTitleRow}>
             <ClayIcon name="tent" size={34} />
-            <Text style={[styles.cloneBannerTitle, language === 'en' && styles.latinText]}>{t('home.quickTravel')}</Text>
+            <Text style={[styles.cloneBannerTitle, { fontFamily: headingFont }]}>{t('home.quickTravel')}</Text>
           </View>
           <Text style={styles.cloneBannerDesc}>{t('home.travelCard.desc')}</Text>
         </View>
@@ -592,7 +594,7 @@ export default function HomeTab() {
       </ClayFrame>
 
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, language === 'en' && styles.latinText]}>{t('home.recentStories')}</Text>
+        <Text style={[styles.sectionTitle, { fontFamily: headingFont }]}>{t('home.recentStories')}</Text>
         {recent.length === 0 ? (
           <ClayFrame tone="cream" nails={false} innerStyle={styles.emptyInner}>
             <Text style={styles.emptyText}>{t('home.noStories')}</Text>
@@ -603,7 +605,7 @@ export default function HomeTab() {
               <ClayFrame tone={r.kind === 'ai' ? 'lemon' : 'sky'} nails={false} innerStyle={styles.recentInner}>
                 <ClayIcon name={r.kind === 'ai' ? 'starBig' : 'globe'} size={30} />
                 <View style={styles.recentItemInfo}>
-                  <Text style={[styles.recentItemTitle, language === 'en' && styles.latinText]} numberOfLines={1}>{r.title}</Text>
+                  <Text style={[styles.recentItemTitle, { fontFamily: headingFont }]} numberOfLines={1}>{r.title}</Text>
                   <Text style={styles.recentItemSub}>{r.sub}</Text>
                 </View>
               </ClayFrame>
@@ -628,7 +630,7 @@ export default function HomeTab() {
           <ScrollView contentContainerStyle={styles.onboardScroll} keyboardShouldPersistTaps="handled">
             <View style={styles.onboardCard}>
               <Text style={styles.onboardEmoji}>🐻</Text>
-              <Text style={[styles.onboardTitle, language === 'en' && styles.latinText]}>{t('onboard.title')}</Text>
+              <Text style={[styles.onboardTitle, { fontFamily: headingFont }]}>{t('onboard.title')}</Text>
               <TextInput
                 style={styles.onboardInput}
                 value={onboardText}
@@ -639,7 +641,7 @@ export default function HomeTab() {
                 maxLength={20}
               />
               <TouchableOpacity style={styles.onboardBtn} onPress={finishOnboard}>
-                <Text style={[styles.onboardBtnText, language === 'en' && styles.latinText]}>{t('onboard.start')}</Text>
+                <Text style={[styles.onboardBtnText, { fontFamily: headingFont }]}>{t('onboard.start')}</Text>
               </TouchableOpacity>
             </View>
           </ScrollView>
@@ -697,7 +699,7 @@ const styles = StyleSheet.create({
   },
   greetingText: {
     fontSize: 24,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
     color: COLORS.text,
   },
 
@@ -734,7 +736,7 @@ const styles = StyleSheet.create({
   },
   premiumEmoji: { fontSize: 30, marginRight: 12 },
   premiumTextWrap: { flex: 1, marginRight: 8 },
-  premiumTitle: { fontSize: 17, fontFamily: FONT.rounded, color: COLORS.text, marginBottom: 3 },
+  premiumTitle: { fontSize: 17, fontFamily: FONT.body, color: COLORS.text, marginBottom: 3 },
   premiumDesc: { fontSize: 12, color: COLORS.textSub, lineHeight: 18 },
   premiumCta: {
     backgroundColor: COLORS.purple,
@@ -756,7 +758,7 @@ const styles = StyleSheet.create({
   },
   cloneBannerTitle: {
     fontSize: 18,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
     color: COLORS.text,
     marginBottom: 4,
   },
@@ -842,7 +844,7 @@ const styles = StyleSheet.create({
   },
   recTitle: {
     fontSize: 19,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
     color: COLORS.text,
     marginBottom: 5,
   },
@@ -872,7 +874,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 20,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
     color: COLORS.text,
     marginBottom: 12,
   },
@@ -923,7 +925,7 @@ const styles = StyleSheet.create({
   },
   recentItemTitle: {
     fontSize: 16,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
     color: COLORS.text,
     marginBottom: 2,
   },
@@ -960,7 +962,7 @@ const styles = StyleSheet.create({
   onboardEmoji: { fontSize: 46, marginBottom: 12 },
   onboardTitle: {
     fontSize: 23,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
     color: COLORS.text,
     textAlign: 'center',
     marginBottom: 20,
@@ -986,5 +988,5 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 48,
   },
-  onboardBtnText: { fontSize: 18, fontFamily: FONT.rounded, color: COLORS.onPrimary },
+  onboardBtnText: { fontSize: 18, fontFamily: FONT.body, color: COLORS.onPrimary },
 });

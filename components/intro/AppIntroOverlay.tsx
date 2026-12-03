@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 5,
   },
-  skipText: { fontSize: 34, color: COLORS.textLight, fontFamily: FONT.rounded },
+  skipText: { fontSize: 34, color: COLORS.textLight, fontFamily: FONT.body },
   stage: {
     flex: 1,
     alignItems: 'center',

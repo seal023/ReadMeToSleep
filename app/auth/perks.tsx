@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZE.title,
     fontWeight: '800',
     color: COLORS.text,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
     marginTop: SPACING.sm,
   },
 
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZE.body,
     fontWeight: '800',
     color: COLORS.text,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
   },
   cardDesc: {
     fontSize: FONT_SIZE.caption,

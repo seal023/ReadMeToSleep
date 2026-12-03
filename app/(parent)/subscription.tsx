@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
   content: { padding: 20, paddingBottom: 40 },
   /** iPad 横屏：内容居中一条，避免表格和方案卡被拉得过宽 */
   page: { width: '100%', maxWidth: 860, alignSelf: 'center' },
-  sectionTitle: { fontSize: 17, color: COLORS.purple, marginVertical: 8, fontFamily: FONT.rounded },
+  sectionTitle: { fontSize: 17, color: COLORS.purple, marginVertical: 8, fontFamily: FONT.body },
   priceHint: { fontSize: 11, color: '#A8988A', marginBottom: 8, textAlign: 'center' },
   statusCard: {
     backgroundColor: '#fff',
@@ -526,7 +526,7 @@ const styles = StyleSheet.create({
     color: '#8A7A6E',
     textAlign: 'center',
     marginTop: 8,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
   },
   linkRow: {
     flexDirection: 'row',

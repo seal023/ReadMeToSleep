@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
     color: '#5A4636',
     fontWeight: '700',
     fontSize: 15,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
   },
   // Double-layer tail: dark outline triangle underneath, white triangle on top.
   arrowComicOuter: {

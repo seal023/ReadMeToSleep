@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
   },
   backBtnText: { fontSize: 22, color: COLORS.text },
   headerSpacer: { width: 40 },
-  title: { fontSize: 20, color: COLORS.text, fontFamily: FONT.rounded },
+  title: { fontSize: 20, color: COLORS.text, fontFamily: FONT.body },
   desc: { fontSize: 14, color: COLORS.textSub, lineHeight: 22, marginBottom: 16 },
   card: {
     backgroundColor: COLORS.card, borderRadius: 24, padding: 16, marginBottom: 14,
@@ -438,7 +438,7 @@ const styles = StyleSheet.create({
     borderRadius: 24, padding: 20,
     boxShadow: '0 8px 24px rgba(0,0,0,0.18)', elevation: 8,
   },
-  modalTitle: { fontSize: 18, color: COLORS.text, fontFamily: FONT.rounded, marginBottom: 6 },
+  modalTitle: { fontSize: 18, color: COLORS.text, fontFamily: FONT.body, marginBottom: 6 },
   modalSub: { fontSize: 13, color: COLORS.textSub, lineHeight: 19, marginBottom: 12 },
   modalInput: {
     borderWidth: 1.5, borderColor: '#eee', borderRadius: 16,

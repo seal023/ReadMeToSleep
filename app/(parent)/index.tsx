@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
     marginBottom: 32,
     color: '#3D3229',
     textAlign: 'center',
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
   },
   titleCompact: { fontSize: 20, marginBottom: 12 },
   label: { fontSize: 16, color: '#7A6A5E', marginBottom: 12, textAlign: 'center' },

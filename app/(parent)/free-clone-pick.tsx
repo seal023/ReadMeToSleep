@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { padding: 20, paddingBottom: 40, alignItems: 'center' },
   raccoTop: { alignItems: 'center', marginBottom: 6 },
-  title: { fontSize: 26, color: COLORS.purple, fontWeight: '700', fontFamily: FONT.rounded, textAlign: 'center' },
+  title: { fontSize: 26, color: COLORS.purple, fontWeight: '700', fontFamily: FONT.body, textAlign: 'center' },
   subtitle: { fontSize: 14, color: COLORS.textSub, textAlign: 'center', marginTop: 8, lineHeight: 22, paddingHorizontal: 8 },
   hint: { fontSize: 12, color: '#e67e22', textAlign: 'center', marginTop: 6, marginBottom: 4 },
   list: { width: '100%', maxWidth: 560, marginTop: 16 },
@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
   },
   skipText: { fontSize: 14, color: '#9B7EDE', fontWeight: '600' },
   // 已选确认态
-  pickedTitle: { fontSize: 22, color: COLORS.purple, fontWeight: '700', fontFamily: FONT.rounded, textAlign: 'center', marginTop: 8 },
+  pickedTitle: { fontSize: 22, color: COLORS.purple, fontWeight: '700', fontFamily: FONT.body, textAlign: 'center', marginTop: 8 },
   pickedCard: {
     flexDirection: 'row',
     alignItems: 'center',

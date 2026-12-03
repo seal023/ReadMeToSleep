@@ -28,6 +28,7 @@ import { useAudioRecorder, RecordingPresets, setAudioModeAsync, requestRecording
 // 避免「刚录完能听、过一会儿/重进页面就播不出来」。
 import { Directory, File, Paths } from 'expo-file-system';
 import { useLanguage } from '../../hooks/useLanguage';
+import { useHeadingFont } from '../../hooks/useHeadingFont';
 import { FONT, GRADIENTS, RADIUS, SPACING, SHADOW } from '../../constants/theme';
 import { COLORS } from '../../constants/Colors';
 import { playStory, stopStory, cancelSpeaking, speakWithBestVoice, speakPhrase, presetTargetFor, prewarmSpeech, getLastPlayedVoice, setStoryResumePending } from '../../services/playback';
@@ -169,6 +170,7 @@ export default function StoryPlayScreen() {
   const autoPlayRef = useRef(autoplay === '1' || autoplay === 'true');
   const autoPlayStartedRef = useRef(false);
   const { t, language: uiLang } = useLanguage();
+  const headingFont = useHeadingFont();
   /**
    * v96 反馈 #3：横屏（手机横放 / iPad 横屏）时高度只有 300 多，
    * 头部 + 进度条 + 波形 + 84pt 播放键 + 停止 + 时间条把正文挤成一条缝，
@@ -2523,7 +2525,7 @@ export default function StoryPlayScreen() {
           >
             <Text style={styles.backBtnText}>←</Text>
           </TouchableOpacity>
-          <Text style={[styles.title, isLandscape && styles.titleL, displayLang === 'en' && styles.latinText]}>
+          <Text style={[styles.title, isLandscape && styles.titleL, { fontFamily: headingFont }]}>
             {storyTitle || t('story.defaultTitle')}
           </Text>
           <View style={styles.headerSpacer} />
@@ -2539,7 +2541,7 @@ export default function StoryPlayScreen() {
               <View style={styles.lockedFade} pointerEvents="none" />
             </View>
             <TouchableOpacity style={styles.lockedUnlockBtn} onPress={openStoryPaywall} activeOpacity={0.85}>
-              <Text style={styles.lockedUnlockText}>
+              <Text style={[styles.lockedUnlockText, { fontFamily: headingFont }]}>
                 {uiLang === 'en' ? '🔒 Unlock full story' : '🔒 解锁全文，畅听全部故事'}
               </Text>
             </TouchableOpacity>
@@ -2700,7 +2702,7 @@ export default function StoryPlayScreen() {
           <Text style={styles.voiceBarIcon}>
             {bundledLocked ? '🎧' : selectedVoice === 'system' ? '📱' : voiceIsCloned ? '🎙' : '🔊'}
           </Text>
-          <Text style={[styles.voiceBarText, uiLang === 'en' && styles.latinText]} numberOfLines={1}>
+          <Text style={[styles.voiceBarText, { fontFamily: headingFont }]} numberOfLines={1}>
             {bundledLocked
               ? uiLang === 'en'
                 ? "Big sister's voice (offline)"
@@ -2717,7 +2719,7 @@ export default function StoryPlayScreen() {
               ? `Story voice: ${voiceDisplayName(selectedVoice, 'en')}`
               : `朗读声音：${voiceDisplayName(selectedVoice, 'zh')}`}
           </Text>
-          <Text style={[styles.voiceBarAction, uiLang === 'en' && styles.latinText]}>
+          <Text style={[styles.voiceBarAction, { fontFamily: headingFont }]}>
             {voiceLocked ? '🔒' : (uiLang === 'en' ? 'Change' : '换声音')} ▾
           </Text>
         </TouchableOpacity>)}
@@ -2756,7 +2758,7 @@ export default function StoryPlayScreen() {
         <Pressable style={styles.sheetBackdrop} onPress={() => setVoiceSheetOpen(false)}>
           <Pressable style={styles.sheetCard} onPress={() => { /* 吞掉点击，避免穿透关闭 */ }}>
             <View style={styles.sheetHandle} />
-            <Text style={styles.sheetTitle}>
+            <Text style={[styles.sheetTitle, { fontFamily: headingFont }]}>
               {uiLang === 'en' ? 'Who should read the story?' : '想让谁来讲故事？'}
             </Text>
             <ScrollView style={styles.sheetList} showsVerticalScrollIndicator={false}>
@@ -2799,7 +2801,7 @@ export default function StoryPlayScreen() {
       <>
         <ScrollView contentContainerStyle={styles.completedContainer} keyboardShouldPersistTaps="handled">
           <Racco state="happy" size={isLandscape ? 88 : 150} />
-          <Text style={styles.completedText}>{t('story.completed.text')}</Text>
+          <Text style={[styles.completedText, { fontFamily: headingFont }]}>{t('story.completed.text')}</Text>
           {/* v96：奖励改成答完 3 个问题才给，这里先把「奖励在后头」讲清楚，
               孩子知道答题不是白答的，也避免家长以为奖励丢了 */}
           <Text style={styles.completedHint}>{t('story.completed.rewardHint')}</Text>
@@ -2835,16 +2837,16 @@ export default function StoryPlayScreen() {
           >
             <Text style={[styles.sleepMoon, isLandscape && styles.sleepMoonL]}>🌙</Text>
           </Animated.View>
-          <Text style={styles.sleepTitle}>{t('sleep.locked.title')}</Text>
+          <Text style={[styles.sleepTitle, { fontFamily: headingFont }]}>{t('sleep.locked.title')}</Text>
           <Text style={styles.sleepDesc}>{t('sleep.locked.desc')}</Text>
           <Text style={styles.sleepStars}>⭐ ✨ 🌟 ✨ ⭐</Text>
           {sleepLocked ? (
             <TouchableOpacity style={styles.sleepBtn} onPress={() => router.push('/(parent)')}>
-              <Text style={styles.sleepBtnText}>{t('sleep.locked.unlock')}</Text>
+              <Text style={[styles.sleepBtnText, { fontFamily: headingFont }]}>{t('sleep.locked.unlock')}</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity style={styles.sleepBtn} onPress={() => { setScreenOff(false); setPhase('playing'); }}>
-              <Text style={styles.sleepBtnText}>{t('sleep.locked.continue')}</Text>
+              <Text style={[styles.sleepBtnText, { fontFamily: headingFont }]}>{t('sleep.locked.continue')}</Text>
             </TouchableOpacity>
           )}
         </ScrollView>
@@ -2863,7 +2865,7 @@ export default function StoryPlayScreen() {
     return (
       <CartoonScreen gradient="day" decor>
       <View style={styles.container}>
-        <Text style={styles.qaRoundTitle}>{t('story.qa.roundTitle')} 🧠 ({qaIndex + 1}/{qaQuestions.length})</Text>
+        <Text style={[styles.qaRoundTitle, { fontFamily: headingFont }]}>{t('story.qa.roundTitle')} 🧠 ({qaIndex + 1}/{qaQuestions.length})</Text>
 
         {qaLoading ? (
           <View style={styles.qaLoadingWrap}>
@@ -2959,7 +2961,7 @@ export default function StoryPlayScreen() {
       <CartoonScreen gradient="day" decor>
       <View style={styles.qaRound2Wrap}>
       <ScrollView style={styles.container} contentContainerStyle={styles.qaContent} keyboardShouldPersistTaps="handled">
-        <Text style={styles.qaRoundTitle}>{t('story.qa.yourQaTime')} 💬</Text>
+        <Text style={[styles.qaRoundTitle, { fontFamily: headingFont }]}>{t('story.qa.yourQaTime')} 💬</Text>
         <Text style={styles.qaQuestion}>{t('story.qa.yourQuestion')}</Text>
 
         {transcribing ? (
@@ -3133,7 +3135,7 @@ export default function StoryPlayScreen() {
           <Text style={styles.ratingBubble}>Did your little one love this story?</Text>
           <View style={styles.ratingBtns}>
             <TouchableOpacity style={styles.ratingYes} onPress={() => void onRateYes()} activeOpacity={0.85}>
-              <Text style={styles.ratingYesText}>Yes, loved it</Text>
+              <Text style={[styles.ratingYesText, { fontFamily: headingFont }]}>Yes, loved it</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.ratingLater}
@@ -3173,7 +3175,7 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
   headerSpacer: { width: 40 },
 
-  title: { fontSize: 22, fontFamily: FONT.rounded, textAlign: 'center', color: '#3D3229', flex: 1 },
+  title: { fontSize: 22, fontFamily: FONT.body, textAlign: 'center', color: '#3D3229', flex: 1 },
   // ZCOOL KuaiLe draws uppercase B/D/O as boxes; English titles must use the system font.
   latinText: { fontFamily: FONT.body },
   storyScroll: { flex: 1, borderRadius: 22, backgroundColor: '#FFFDF7', padding: 20 },
@@ -3211,7 +3213,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
   },
-  lockedUnlockText: { fontSize: 16, fontFamily: FONT.rounded, color: '#fff' },
+  lockedUnlockText: { fontSize: 16, fontFamily: FONT.body, color: '#fff' },
   progressBarTouch: { paddingVertical: 13, marginTop: 0, justifyContent: 'center' },
   progressBar: { height: 8, backgroundColor: '#E0D5C7', borderRadius: 4, overflow: 'hidden' },
   progressFill: { height: '100%', backgroundColor: '#F7A072', borderRadius: 4 },
@@ -3320,7 +3322,7 @@ const styles = StyleSheet.create({
 
   /* 孩子端「想让谁来讲」：常显大按钮，选中态用品牌橙 + 白字 */
   voiceBlock: { marginTop: 14, paddingHorizontal: 4 },
-  voicePickLabel: { fontSize: 16, color: '#3D3229', fontFamily: FONT.rounded, marginBottom: 8 },
+  voicePickLabel: { fontSize: 16, color: '#3D3229', fontFamily: FONT.body, marginBottom: 8 },
   voiceChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   voiceChip: {
     flexDirection: 'row',
@@ -3335,7 +3337,7 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   voiceChipActive: { backgroundColor: '#F7A072', borderColor: '#F7A072' },
-  voiceChipText: { fontSize: 16, color: '#3D3229', fontFamily: FONT.rounded },
+  voiceChipText: { fontSize: 16, color: '#3D3229', fontFamily: FONT.body },
   voiceChipTextActive: { color: '#FFFFFF' },
   // v80 #3：当前实际发音的音色名（"现在是 Cherry（大姐姐）的声音"）
   voiceNow: { fontSize: 13, color: '#8A6D5B', marginTop: 10, lineHeight: 18 },
@@ -3383,8 +3385,8 @@ const styles = StyleSheet.create({
   sleepBadgeL: { marginTop: 3, paddingVertical: 3 },
   voiceBarL: { marginTop: 4, paddingVertical: 5, alignSelf: 'flex-start' },
   voiceBarIcon: { fontSize: 17 },
-  voiceBarText: { flex: 1, fontSize: 15, color: '#3D3229', fontFamily: FONT.rounded },
-  voiceBarAction: { fontSize: 14, color: '#F7A072', fontFamily: FONT.rounded },
+  voiceBarText: { flex: 1, fontSize: 15, color: '#3D3229', fontFamily: FONT.body },
+  voiceBarAction: { fontSize: 14, color: '#F7A072', fontFamily: FONT.body },
 
   /* v82 #4：声线选择底部弹层（只占下半屏，故事正文始终可见） */
   sheetBackdrop: { flex: 1, backgroundColor: 'rgba(40,28,20,0.45)', justifyContent: 'flex-end' },
@@ -3401,7 +3403,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center', width: 44, height: 5, borderRadius: 3,
     backgroundColor: '#E6D8C8', marginBottom: 12,
   },
-  sheetTitle: { fontSize: 20, fontFamily: FONT.rounded, color: '#3D3229', textAlign: 'center', marginBottom: 14 },
+  sheetTitle: { fontSize: 20, fontFamily: FONT.body, color: '#3D3229', textAlign: 'center', marginBottom: 14 },
   sheetList: { maxHeight: 360 },
   sheetRow: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
@@ -3418,7 +3420,7 @@ const styles = StyleSheet.create({
   // 横屏：陪伴浣熊放大到家门口吉祥物同款尺寸(winW*0.24)，落在中右下空白区，不挡正文/控制区
   raccoCornerL: { right: '2%', bottom: '11%' },
 
-  completedText: { fontSize: 26, fontFamily: FONT.rounded, color: '#3D3229', marginTop: 20, marginBottom: 8 },
+  completedText: { fontSize: 26, fontFamily: FONT.body, color: '#3D3229', marginTop: 20, marginBottom: 8 },
   /** 完成页的「答题得奖励」提示：弱化处理，别抢主标题 */
   completedHint: {
     fontSize: 14,
@@ -3429,7 +3431,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
 
-  qaRoundTitle: { fontSize: 22, fontFamily: FONT.rounded, color: '#3D3229', textAlign: 'center', marginTop: 20, marginBottom: 16 },
+  qaRoundTitle: { fontSize: 22, fontFamily: FONT.body, color: '#3D3229', textAlign: 'center', marginTop: 20, marginBottom: 16 },
   qaQuestion: { fontSize: 18, color: '#3D3229', textAlign: 'center', marginBottom: 24, lineHeight: 28 },
   optionsWrap: { gap: 16, paddingHorizontal: 20 },
   // v79：选项按钮加大（孩子手指好点），左侧配 3D 粘土圆凳做视觉锚点
@@ -3567,7 +3569,7 @@ const styles = StyleSheet.create({
   },
   ratingBubble: {
     fontSize: 17,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
     color: COLORS.text,
     textAlign: 'center',
     marginBottom: SPACING.md,
@@ -3580,7 +3582,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     ...SHADOW.button,
   },
-  ratingYesText: { fontSize: 15, fontFamily: FONT.rounded, color: COLORS.onPrimary },
+  ratingYesText: { fontSize: 15, fontFamily: FONT.body, color: COLORS.onPrimary },
   ratingLater: {
     backgroundColor: COLORS.cardSoft,
     borderRadius: RADIUS.pill,
@@ -3655,14 +3657,14 @@ const styles = StyleSheet.create({
   moonGlow: { marginBottom: 8 },
   sleepMoon: { fontSize: 96 },
   sleepMoonL: { fontSize: 60 }, // 横屏矮屏缩小月亮，给文字/按钮让出空间
-  sleepTitle: { fontSize: 28, fontFamily: FONT.rounded, color: '#fff', marginTop: 12, textAlign: 'center' },
+  sleepTitle: { fontSize: 28, fontFamily: FONT.body, color: '#fff', marginTop: 12, textAlign: 'center' },
   sleepDesc: { fontSize: 16, color: 'rgba(255,255,255,0.85)', marginTop: 12, lineHeight: 24, textAlign: 'center' },
   sleepStars: { fontSize: 24, marginTop: 18, letterSpacing: 6 },
   sleepBtn: {
     marginTop: 32, backgroundColor: '#FFD66B', paddingVertical: 14, paddingHorizontal: 36,
     borderRadius: 26,
   },
-  sleepBtnText: { fontSize: 17, fontFamily: FONT.rounded, color: '#5B4B23' },
+  sleepBtnText: { fontSize: 17, fontFamily: FONT.body, color: '#5B4B23' },
   /** 到点关屏：整屏纯黑（轻点返回），配合释放常亮让系统自动熄屏 */
   screenOffOverlay: {
     position: 'absolute',

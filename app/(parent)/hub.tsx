@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: COLORS.text,
     marginBottom: 6,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
   },
   headerCompact: { fontSize: 18, marginBottom: 2 },
   headerSub: {

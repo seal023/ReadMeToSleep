@@ -8,6 +8,7 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { COLORS, FONT } from '../../constants/theme';
+import { useHeadingFont } from '../../hooks/useHeadingFont';
 
 interface Props {
   text: string;
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export function SceneRaccoLayer({ text, onPress }: Props) {
+  const headingFont = useHeadingFont();
   return (
     <>
       <Pressable
@@ -25,7 +27,7 @@ export function SceneRaccoLayer({ text, onPress }: Props) {
       />
       {!!text && (
         <View style={styles.bubble} pointerEvents="none">
-          <Text style={styles.bubbleText}>{text}</Text>
+          <Text style={[styles.bubbleText, { fontFamily: headingFont }]}>{text}</Text>
         </View>
       )}
     </>
@@ -62,7 +64,7 @@ const styles = StyleSheet.create({
   bubbleText: {
     color: COLORS.text,
     fontSize: 15,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
     textAlign: 'center',
   },
 });

@@ -19,6 +19,7 @@ import {
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { COLORS, FONT, FONT_SIZE, RADIUS, SHADOW } from '../../constants/theme';
+import { useHeadingFont } from '../../hooks/useHeadingFont';
 
 /**
  * 触发一次轻震动。
@@ -158,6 +159,7 @@ export function CartoonButton({
   textStyle,
   full,
 }: CartoonButtonProps) {
+  const headingFont = useHeadingFont();
   return (
     <ElasticPressable
       onPress={disabled ? undefined : onPress}
@@ -170,7 +172,7 @@ export function CartoonButton({
       <Text
         style={[
           styles.text,
-          { color: VARIANT_TEXT[variant], fontFamily: FONT.rounded },
+          { color: VARIANT_TEXT[variant], fontFamily: headingFont },
           textStyle,
         ]}
       >

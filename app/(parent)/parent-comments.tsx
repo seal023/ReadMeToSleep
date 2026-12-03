@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   backBtn: { alignSelf: 'flex-start', marginBottom: 8 },
   backText: { fontSize: 16, color: COLORS.orange, fontWeight: '600' },
   raccoWrap: { alignItems: 'center', marginVertical: 8 },
-  header: { fontSize: 22, textAlign: 'center', color: COLORS.text, fontFamily: FONT.rounded },
+  header: { fontSize: 22, textAlign: 'center', color: COLORS.text, fontFamily: FONT.body },
   sub: { fontSize: 13, color: COLORS.textSub, textAlign: 'center', marginTop: 6, marginBottom: 16, lineHeight: 20 },
   searchWrap: {
     flexDirection: 'row',

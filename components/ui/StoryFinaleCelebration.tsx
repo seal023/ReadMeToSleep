@@ -22,6 +22,7 @@ import {
 } from 'react-native';
 import Racco from '@/components/common/Racco';
 import { FONT_SIZE, FONT } from '@/constants/theme';
+import { useHeadingFont } from '@/hooks/useHeadingFont';
 
 const { width: SW, height: SH } = Dimensions.get('window');
 /** 礼花炸开的半径：取短边，iPad 横屏也不会飞出屏幕太多 */
@@ -91,6 +92,7 @@ export function StoryFinaleCelebration({
   tapHint,
   onDone,
 }: StoryFinaleCelebrationProps) {
+  const headingFont = useHeadingFont();
   // 用 ref 存最新回调：避免父组件内联箭头函数导致 effect 重跑、动画重播
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
@@ -366,9 +368,9 @@ export function StoryFinaleCelebration({
             ]}
           />
           <Racco state="happy" size={148} />
-          <Text style={styles.title}>{title}</Text>
+          <Text style={[styles.title, { fontFamily: headingFont }]}>{title}</Text>
           <Text style={styles.flowerRing}>🌸 🌼 🌷 🌺 🌸</Text>
-          {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+          {subtitle ? <Text style={[styles.subtitle, { fontFamily: headingFont }]}>{subtitle}</Text> : null}
           {tapHint ? <Text style={styles.tapHint}>{tapHint}</Text> : null}
         </Animated.View>
       </TouchableOpacity>
@@ -469,7 +471,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: FONT_SIZE.hero + 6,
     fontWeight: '800',
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
     color: '#FFF8EE',
     marginTop: 18,
     textAlign: 'center',

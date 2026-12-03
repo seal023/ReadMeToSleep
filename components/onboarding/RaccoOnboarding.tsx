@@ -21,6 +21,7 @@ import Racco from '../common/Racco';
 import type { RaccoState } from '../../types';
 import { COLORS } from '../../constants/Colors';
 import { RADIUS, SPACING, SHADOW, FONT } from '../../constants/theme';
+import { useHeadingFont } from '../../hooks/useHeadingFont';
 
 export const ONBOARDING_KEY = 'hasSeenOnboarding_v1';
 
@@ -72,6 +73,7 @@ interface Props {
 }
 
 export default function RaccoOnboarding({ onDone }: Props) {
+  const headingFont = useHeadingFont();
   const [index, setIndex] = useState(0);
   const { width, height } = useWindowDimensions();
   const compact = height < 520;
@@ -94,7 +96,7 @@ export default function RaccoOnboarding({ onDone }: Props) {
   return (
     <View style={styles.root}>
       <View style={[styles.card, compact && styles.cardCompact]}>
-        <Text style={styles.brand}>Read Me To Sleep</Text>
+        <Text style={[styles.brand, { fontFamily: headingFont }]}>Read Me To Sleep</Text>
 
         <View style={styles.raccoArea}>
           <Racco
@@ -117,7 +119,7 @@ export default function RaccoOnboarding({ onDone }: Props) {
         </View>
 
         <TouchableOpacity style={styles.primaryBtn} onPress={onPrimary} activeOpacity={0.85}>
-          <Text style={styles.primaryBtnText}>{slide.button}</Text>
+          <Text style={[styles.primaryBtnText, { fontFamily: headingFont }]}>{slide.button}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => void finish()} activeOpacity={0.7} hitSlop={12}>
@@ -151,7 +153,7 @@ const styles = StyleSheet.create({
   },
   brand: {
     fontSize: 22,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
     color: COLORS.text,
     marginBottom: SPACING.md,
   },
@@ -185,7 +187,7 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: {
     fontSize: 18,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
     color: COLORS.onPrimary,
   },
   skipText: {

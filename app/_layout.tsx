@@ -9,6 +9,8 @@ import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { ZCOOLKuaiLe_400Regular } from '@expo-google-fonts/zcool-kuaile';
+// Fredoka (bundled TTF) is the rounded Latin heading font used on iPad landscape.
+const Fredoka = require('../assets/fonts/Fredoka-Medium.ttf');
 import { CartoonButton } from '@/components/ui/CartoonButton';
 import { UpsellModal } from '@/components/ui/UpsellModal';
 import { COLORS, RADIUS, SPACING, FONT, FONT_SIZE, SHADOW } from '@/constants/theme';
@@ -286,7 +288,7 @@ export default function RootLayout() {
    *   - 加载报错        → 立即渲染（FONT.rounded 会自动回落到系统字体）
    *   - 超过 3 秒未见结果 → 强制渲染，避免极端情况下白屏
    */
-  const [fontsLoaded, fontError] = useFonts({ ZCOOLKuaiLe_400Regular });
+  const [fontsLoaded, fontError] = useFonts({ ZCOOLKuaiLe_400Regular, Fredoka });
   const [fontTimeout, setFontTimeout] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setFontTimeout(true), 3000);
@@ -455,7 +457,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZE.title,
     fontWeight: '800',
     color: COLORS.text,
-    fontFamily: FONT.rounded,
+    fontFamily: FONT.body,
     marginBottom: SPACING.md,
   },
   privacyIntro: {
