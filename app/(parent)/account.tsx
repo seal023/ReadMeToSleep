@@ -248,6 +248,9 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     fontSize: FONT_SIZE.body,
     color: COLORS.text,
+    // Without an explicit font, iOS may inherit the rounded font and stretch ASCII spacing.
+    fontFamily: FONT.body,
+    letterSpacing: 0,
   },
   nickSaveBtn: {
     marginTop: SPACING.md,
