@@ -103,6 +103,13 @@ export function getRaccoAnimFrames(anim: RaccoAnim): any[] | null {
 // Racco.tsx 用它算切帧间隔；语音驱动的动画会随气泡收起结束，不受循环长度影响。
 export const RACCO_ANIM_FPS = 6; // 每帧约 167ms，一个循环 2 秒
 
+// Per-action frame rate. The cold-start walk cycle is intentionally slower than
+// voice-driven actions so the raccoon strolls in calmly instead of scurrying.
+// Only the intro uses 'walk', so this does not touch any guide animation.
+export function getRaccoAnimFps(anim: RaccoAnim): number {
+  return anim === 'walk' ? 4 : RACCO_ANIM_FPS;
+}
+
 /**
  * 语音 key → 动画动作映射（40 句引导语按语义分配）。
  * 说话时播放对应动作，动画循环到语音结束，做到声画同步不错位。

@@ -2547,6 +2547,10 @@ export default function StoryPlayScreen() {
         ) : (
           <ScrollView
             style={[styles.storyScroll, isLandscape && styles.storyScrollL]}
+            contentContainerStyle={[
+              styles.storyScrollContent,
+              isLandscape && (winW >= 1024 ? styles.storyScrollContentXL : styles.storyScrollContentL),
+            ]}
             showsVerticalScrollIndicator={false}
           >
             <Animated.Text
@@ -3173,6 +3177,8 @@ const styles = StyleSheet.create({
   // ZCOOL KuaiLe draws uppercase B/D/O as boxes; English titles must use the system font.
   latinText: { fontFamily: FONT.body },
   storyScroll: { flex: 1, borderRadius: 22, backgroundColor: '#FFFDF7', padding: 20 },
+  // Bottom breathing room so the last line never lands under the sleeping raccoon.
+  storyScrollContent: { paddingBottom: 60 }, // 2 lines at portrait lineHeight 30
   /**
    * iPad 横屏下整行能到 1300pt 宽，一行字太长很难读。
    * 这里给正文一个阅读宽度上限并居中 —— 手机上仍是满宽。
@@ -3361,6 +3367,8 @@ const styles = StyleSheet.create({
   headerRowL: { marginBottom: 4 },
   titleL: { fontSize: 19 },
   storyScrollL: { padding: 12, borderRadius: 14 },
+  storyScrollContentL: { paddingBottom: 68 },    // 2 lines at landscape lineHeight 34
+  storyScrollContentXL: { paddingBottom: 84 },   // 2 lines at iPad landscape lineHeight 42
   storyTextL: { fontSize: 21, lineHeight: 34, maxWidth: 1000 },
   storyTextXL: { fontSize: 27, lineHeight: 42, maxWidth: 1100 }, // iPad 大屏横屏：正文放大，观看距离更远
   progressBarL: { height: 6 },

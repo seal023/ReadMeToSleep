@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Animated, TouchableOpacity, Image, Easing } from 'react-native';
-import { getRaccoAnimFrames, RACCO_ANIM_FPS, type RaccoAnim } from '../../services/raccoAnim';
+import { getRaccoAnimFrames, getRaccoAnimFps, type RaccoAnim } from '../../services/raccoAnim';
 import { FONT } from '../../constants/theme';
 
 export type RaccoEnter = 'none' | 'left' | 'bottom' | 'right';
@@ -85,7 +85,7 @@ const Racco: React.FC<RaccoProps> = ({
     if (!animFrames || !shouldPlay || animFrames.length <= 1) return;
     const id = setInterval(() => {
       setFrameIdx((i) => (i + 1) % animFrames.length);
-    }, Math.round(1000 / RACCO_ANIM_FPS));
+    }, Math.round(1000 / getRaccoAnimFps(frameAnim)));
     return () => clearInterval(id);
   }, [frameAnim, shouldPlay, animFrames]);
 
