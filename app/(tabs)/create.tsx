@@ -310,11 +310,11 @@ export default function CreateScreen() {
         </View>
       </View>}
 
-      <Text style={styles.title}>{t('create.title')}</Text>
+      <Text style={[styles.title, isWide && styles.titleWide]}>{t('create.title')}</Text>
 
       {/* 出海适配：海外节点延迟高时显示安抚提示，避免家长以为卡死 */}
       {generating && slowHint && (
-        <Text style={styles.slowHint}>{t('create.slowHint')}</Text>
+        <Text style={[styles.slowHint, isWide && styles.quotaWide]}>{t('create.slowHint')}</Text>
       )}
 
       <View style={styles.card}>
@@ -383,7 +383,7 @@ export default function CreateScreen() {
 
       {/* 会员也有每日 3 次上限，剩余次数对所有身份都显示 */}
       {snapshot && (
-        <Text style={styles.quota}>
+        <Text style={[styles.quota, isWide && styles.quotaWide]}>
           {snapshot.storiesRemaining === 1
             ? t('create.quota.one')
             : t('create.quota').replace('{n}', String(snapshot.storiesRemaining))}
@@ -452,6 +452,16 @@ const styles = StyleSheet.create({
   },
   genSpark: { position: 'absolute', fontSize: 16 },
   title: { fontSize: 24, color: COLORS.text, textAlign: 'center', marginBottom: 14, fontWeight: '700' },
+  /**
+   * iPad wide: the create scene is a dark starry night, so the standard dark text
+   * disappears into it. Switch the heading and helper lines to warm white here only.
+   */
+  titleWide: {
+    color: '#FFF8F0',
+    textShadowColor: 'rgba(24,18,14,0.45)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 10,
+  },
   slowHint: {
     fontSize: 14,
     color: COLORS.textLight,
@@ -483,6 +493,12 @@ const styles = StyleSheet.create({
     color: COLORS.textSub,
     textAlign: 'center',
     marginBottom: 10,
+  },
+  quotaWide: {
+    color: 'rgba(255,248,240,0.9)',
+    textShadowColor: 'rgba(24,18,14,0.4)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
   },
   /**
    * placeholder 渲染修复：显式锁定系统字体 + letterSpacing 0。
