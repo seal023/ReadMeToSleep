@@ -139,5 +139,36 @@ function check(name, ok, detail = '') {
   check('打卡生成走同一记账通道（source=travel）', /source: 'travel'/.test(story));
 }
 
+// ---------------------------------------------------------------------------
+// 6. Free plan has zero AI generation (v108 confirmed 2026-12-19): gate, table and UI agree
+// ---------------------------------------------------------------------------
+{
+  const ent = read('services/entitlement.ts');
+  const sub = read('app/(parent)/subscription.tsx');
+  const create = read('app/(tabs)/create.tsx');
+
+  check('FREE_DAILY_STORY_LIMIT = 0 (AI generation is member-only)', /export const FREE_DAILY_STORY_LIMIT = 0;/.test(ent));
+  check(
+    'free gate blocks before any daily check',
+    /if \(!snap\.premium\) \{\s*\n\s*\/\/[^\n]*\n\s*return \{\s*\n\s*allowed: false,\s*\n\s*title: ts\('gate\.storyFreeTitle'\)/.test(ent),
+  );
+  check('subscription table stories row free column is false', /sub\.feat\.stories'\), free: false,/.test(sub));
+  check('create page quota line is member-only', /\{snapshot\?\.premium && \(/.test(create));
+
+  // Travel check-ins are member-only and consume the same daily generation quota,
+  // so the table must not advertise them as free or unlimited.
+  check(
+    'subscription table travel row is member-only and shares daily quota',
+    /sub\.feat\.travel'\), free: false, monthly: t\('sub\.val\.sharedDaily'\), yearly: t\('sub\.val\.sharedDaily'\)/.test(sub),
+  );
+  check('subscription table classics row shows all 100 for members', /sub\.val\.allClassics/.test(sub));
+
+  const en = read('locales/en.json');
+  const zh = read('locales/zh.json');
+  check('no "100+" story count claim in locales', !/100\+/.test(en) && !/100\+/.test(zh));
+  check('no false "no daily limit" perks claim in locales', !/no daily limit|no daily cap/i.test(en) && !/不设上限/.test(zh));
+  check('free clone banner copy distinguishes free vs member', /home\.cloneBanner\.doneDescFree/.test(en) && /home\.cloneBanner\.doneDescFree/.test(zh));
+}
+
 console.log(`\n${pass} PASS / ${fail} FAIL`);
 if (fail > 0) process.exit(1);

@@ -4,9 +4,9 @@
  * 只负责「能不能用、还剩几次」，不碰 IAP 的购买流程（那是 services/iap.ts 的事）。
  * 免费额度与 subscription.tsx 的对比表必须保持一致，改这里记得同步改表。
  *
- * 当前规则（口径 v104，最终确认）：
- *   每日 AI 生成故事   免费 1 次 / 月付会员（$4.99）2 次 / 年付会员（$49.99）3 次，本地 0 点重置
- *   旅行打卡           免费累计 3 次 / 会员无限
+ * 当前规则（口径 v108，2026-12-19 复核确认：AI 生成故事为会员专属）：
+ *   每日 AI 生成故事   免费 0 次（会员专属）/ 月付会员（$4.99）2 次 / 年付会员（$49.99）3 次，本地 0 点重置
+ *   旅行打卡           会员专属
  *   声音克隆           会员无限；免费用户仅 1 次体验（去后端后无需登录）
  *   离线故事池         5 篇经典系统音，所有用户无限免费听（不扣次数、不走云端）
  *
@@ -30,17 +30,17 @@ import { peekUsage, consumeQuota, readMirror } from './serverQuota';
 // 免费额度（改这里会自动同步到 UI 文案）
 // ---------------------------------------------------------------------------
 
-/** 免费用户每天可生成的 AI 故事数（本地日期 0 点自动重置） */
-export const FREE_DAILY_STORY_LIMIT = 1;
+/** 免费用户每天可生成的 AI 故事数 —— 0：AI 生成故事为会员专属（v108 口径，2026-12-19 复核） */
+export const FREE_DAILY_STORY_LIMIT = 0;
 /** 月付会员（$4.99）每天最多生成 2 次 —— 成本红线，绝不能给 3 次 */
 export const MONTHLY_DAILY_STORY_LIMIT = 2;
 /** 年付会员（$49.99）每天最多生成 3 次，主推档位 */
 export const YEARLY_DAILY_STORY_LIMIT = 3;
-// 旅行打卡改用 AI 现场生成后，故事不再有「只有 15 篇」的上限，只受次数约束。
-// 测试期一并放开（999 ≈ 不限），上架前按商业化口径收紧（如免费 3 次）。
+// Travel check-ins are member-only (checkCheckInGate) and consume the same daily
+// generation quota as story creation, so the legacy free check-in count is unused.
 export const FREE_TOTAL_CHECKIN_LIMIT = 999;
 
-/** 当前方案对应的每日 AI 生成上限（免费 1 / 月付 2 / 年付 3） */
+/** 当前方案对应的每日 AI 生成上限（免费 0 / 月付 2 / 年付 3） */
 export function dailyStoryLimit(plan: Plan): number {
   switch (plan) {
     case 'yearly': return YEARLY_DAILY_STORY_LIMIT;

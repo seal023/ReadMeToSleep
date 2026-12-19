@@ -93,7 +93,7 @@ function getGreetingKey(): string {
 export default function HomeTab() {
   const { t, language } = useLanguage();
   const headingFont = useHeadingFont();
-  const { refresh: refreshEntitlement, showPaywall } = useEntitlement();
+  const { snapshot, refresh: refreshEntitlement, showPaywall } = useEntitlement();
 
   /**
    * 今日推荐（v95 反馈）
@@ -495,7 +495,9 @@ export default function HomeTab() {
             </Text>
           </View>
           <Text style={styles.cloneBannerDesc}>
-            {hasCloned ? t('home.cloneBanner.doneDesc') : t('home.cloneBanner.desc')}
+            {hasCloned
+              ? t(snapshot?.premium ? 'home.cloneBanner.doneDesc' : 'home.cloneBanner.doneDescFree')
+              : t('home.cloneBanner.desc')}
           </Text>
         </View>
         <View style={styles.cloneBannerActions}>

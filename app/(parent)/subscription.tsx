@@ -56,17 +56,24 @@ type FeatureRow = {
  *    在项目中根本不存在实现，属不实描述，已移除。
  *
  *    额度常量定义在 services/entitlement.ts：
- *      FREE_DAILY_STORY_LIMIT = 1、MONTHLY_DAILY_STORY_LIMIT = 2、YEARLY_DAILY_STORY_LIMIT = 3
+ *      FREE_DAILY_STORY_LIMIT = 0（AI 生成故事为会员专属）、
+ *      MONTHLY_DAILY_STORY_LIMIT = 2、YEARLY_DAILY_STORY_LIMIT = 3
  *    ⚠️ 会员不是「无限生成」：月付每天 2 次、年付每天 3 次；表里的 unlimited 已按真实行为改掉，
  *       否则会踩 Apple Guideline 2.3.1（描述与实际不符）。
+ *    free 列必须为 false（❌）：免费用户 0 次 AI 生成，免费体验是 5 篇经典 + 1 次克隆。
+ *    travel row: free users are blocked by checkCheckInGate, and check-ins consume the same
+ *      daily generation quota (see source: 'travel' in travelStory.ts). So free = false and
+ *      member cells read "In daily limit" — never unlimited.
+ *    classics row: the library holds 100 stories; only 5 are bundled offline audio for free,
+ *      members unlock all 100.
  */
 /** 功能对比表：文案全部走 i18n，切换语言时跟着变 */
 function buildFeatures(t: (k: string) => string): FeatureRow[] {
   return [
-    { feature: t('sub.feat.stories'), free: t('sub.val.oneDay'), monthly: t('sub.val.twoPerDay'), yearly: t('sub.val.threePerDay') },
-    { feature: t('sub.feat.offline'), free: t('sub.val.fiveClassics'), monthly: t('sub.val.all'), yearly: t('sub.val.all') },
+    { feature: t('sub.feat.stories'), free: false, monthly: t('sub.val.twoPerDay'), yearly: t('sub.val.threePerDay') },
+    { feature: t('sub.feat.offline'), free: t('sub.val.fiveClassics'), monthly: t('sub.val.allClassics'), yearly: t('sub.val.allClassics') },
     { feature: t('sub.feat.clone'), free: t('sub.val.oneTime'), monthly: true, yearly: true },
-    { feature: t('sub.feat.travel'), free: t('sub.val.threeTimes'), monthly: t('sub.val.unlimited'), yearly: t('sub.val.unlimited') },
+    { feature: t('sub.feat.travel'), free: false, monthly: t('sub.val.sharedDaily'), yearly: t('sub.val.sharedDaily') },
     { feature: t('sub.feat.parent'), free: true, monthly: true, yearly: true },
   ];
 }

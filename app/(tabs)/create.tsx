@@ -381,8 +381,8 @@ export default function CreateScreen() {
         ))}
       </View>
 
-      {/* 会员也有每日 3 次上限，剩余次数对所有身份都显示 */}
-      {snapshot && (
+      {/* Members only: free users cannot generate AI stories, so a "left today" quota line would contradict the gate. */}
+      {snapshot?.premium && (
         <Text style={[styles.quota, isWide && styles.quotaWide]}>
           {snapshot.storiesRemaining === 1
             ? t('create.quota.one')

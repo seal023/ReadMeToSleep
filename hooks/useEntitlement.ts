@@ -22,9 +22,9 @@ const EMPTY: EntitlementSnapshot = {
   premium: false,
   plan: 'free',
   storiesUsedToday: 0,
-  storiesRemaining: 1,
+  storiesRemaining: 0,
   checkInsUsed: 0,
-  checkInsRemaining: 3,
+  checkInsRemaining: 0,
 };
 
 export interface UseEntitlementResult {
