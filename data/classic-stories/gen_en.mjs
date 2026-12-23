@@ -95,8 +95,19 @@ let todo = zhAll.filter((s) => !enIds.has(s.id) && s.content && s.content.trim()
 if (ONLY.length) todo = todo.filter((s) => ONLY.includes(s.id));
 
 console.log(`待译故事数: ${todo.length}${DRY ? ' (DRY RUN)' : ''}`);
+const batchOfId = (id) => {
+  const num = parseInt(String(id).split('-')[1] || '', 10);
+  return ZH_BATCHES.find((b) => {
+    const [lo, hi] = b.split('-').map(Number);
+    return num >= lo && num <= hi;
+  }) || null;
+};
 const byBatch = {};
-for (const b of ZH_BATCHES) byBatch[b] = enAll.filter((e) => true); // 保留现有
+for (const b of ZH_BATCHES) byBatch[b] = [];
+for (const e of enAll) {
+  const b = batchOfId(e.id);
+  if (b) byBatch[b].push(e);
+}
 
 const ok = [];
 const fail = [];

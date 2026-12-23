@@ -2,7 +2,7 @@
   "expo": {
     "name": "Read Me To Sleep",
     "slug": "readmetosleep",
-    "version": "2.0.1",
+    "version": "2.0.2",
     "privacy": "unlisted",
     "description": "AI bedtime stories for kids aged 3-8. Story themes and voice recordings are sent to our cloud AI service to generate stories and cloned voices; recordings are deleted after processing.",
     "orientation": "default",
